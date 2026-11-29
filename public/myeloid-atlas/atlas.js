@@ -1184,13 +1184,50 @@
       : ["rna", "acc", "meth", "grad"];
     const series = t => (t === "rna" ? D[rnaKey] : D[t]);
     tracks = tracks.filter(t => series(t));
+    const W0 = cv.clientWidth,
+      gut = W0 < 620 ? 104 : 168,
+      pw = W0 - gut - 6,
+      X = p => gut + ((p - v0) / (v1 - v0)) * pw;
+    // genes: interval packing so neither lines nor labels touch; the focus gene is always shown, on the top row
+    const PITCH = 28,
+      MAXLV = 4,
+      mc = cv.getContext("2d"),
+      lvls = [],
+      packed = [];
+    let hiddenGenes = 0;
+    for (const g of L.genes
+      .filter(g => g.end > v0 && g.start < v1)
+      .sort(
+        (p, q) => (q.name === L.gene) - (p.name === L.gene) || p.start - q.start
+      )) {
+      const me = g.name === L.gene,
+        label = g.name + (g.strand === "+" ? " →" : " ←");
+      mc.font = (me ? "600 " : "") + "11px " + css("--sans");
+      const tw = mc.measureText(label).width;
+      const x0 = Math.max(gut, X(g.start)),
+        x1 = Math.max(x0 + 1, Math.min(gut + pw, X(g.end))),
+        lx = Math.max(gut, Math.min(x0, gut + pw - tw));
+      const lo = Math.min(x0, lx) - 5,
+        hi = Math.max(x1, lx + tw) + 5;
+      let lv = lvls.findIndex(iv => iv.every(([a, b]) => hi <= a || lo >= b));
+      if (lv < 0) {
+        if (lvls.length >= MAXLV) {
+          hiddenGenes++;
+          continue;
+        }
+        lvls.push([]);
+        lv = lvls.length - 1;
+      }
+      lvls[lv].push([lo, hi]);
+      packed.push({ g, me, label, x0, x1, lx, lv });
+    }
     const LANE = 20,
       GAP = 2,
       HEAD = 18,
       rows = [
         { kind: "axis", h: 24 },
-        { kind: "genes", h: 46 },
-        { kind: "arcs", h: 44 },
+        { kind: "genes", h: 8 + Math.max(1, lvls.length) * PITCH },
+        { kind: "arcs", h: 58 },
       ];
     for (const t of tracks) {
       rows.push({ kind: "head", h: HEAD, t });
@@ -1198,17 +1235,14 @@
       rows.push({ kind: "pad", h: 6 });
     }
     const H = rows.reduce((x, r) => x + r.h, 0);
-    const [c, W] = setupCanvas(cv, H),
-      gut = W < 620 ? 104 : 168,
-      pw = W - gut - 6,
-      X = p => gut + ((p - v0) / (v1 - v0)) * pw;
+    const [c] = setupCanvas(cv, H);
     const ink = css("--ink"),
       ink2 = css("--ink-2"),
       ink3 = css("--ink-3"),
       line = css("--line"),
       trackBg = css("--track"),
       accent = css("--accent");
-    c.clearRect(0, 0, W, H);
+    c.clearRect(0, 0, W0, H);
     c.textBaseline = "middle";
     let y = 0;
     const layout = [];
@@ -1258,31 +1292,20 @@
         c.textAlign = "left";
         c.fillStyle = ink2;
         c.fillText("Genes", 4, y + 12);
-        const levels = [-1e9, -1e9, -1e9];
-        for (const g of L.genes
-          .filter(g => g.end > v0 && g.start < v1)
-          .sort(
-            (p, q) =>
-              (q.name === L.gene) - (p.name === L.gene) || p.start - q.start
-          )) {
-          const x0 = Math.max(gut, X(g.start)),
-            x1 = Math.min(gut + pw, X(g.end)),
-            me = g.name === L.gene,
-            label = g.name + (g.strand === "+" ? " →" : " ←"),
-            tw = c.measureText(label).width;
-          let lv = levels.findIndex(e => e < x0 - 6);
-          if (lv < 0) {
-            if (!me) continue;
-            lv = 0;
-          }
-          levels[lv] = Math.max(x1, x0 + tw) + 4;
-          const gy = y + 8 + lv * 14;
+        if (hiddenGenes) {
+          c.font = "10.5px " + css("--sans");
+          c.fillStyle = ink3;
+          c.fillText("+" + hiddenGenes + " more", 4, y + 28);
+        }
+        for (const q of packed) {
+          const { g, me, label, x0, x1, lx } = q,
+            gy = y + 10 + q.lv * PITCH;
           c.strokeStyle = me ? accent : ink3;
           c.fillStyle = me ? accent : ink3;
           c.lineWidth = 1;
           c.beginPath();
           c.moveTo(x0, gy);
-          c.lineTo(Math.max(x1, x0 + 1), gy);
+          c.lineTo(x1, gy);
           c.stroke();
           for (const [es, ee] of g.exons) {
             if (ee < v0 || es > v1) continue;
@@ -1296,13 +1319,14 @@
           }
           c.fillStyle = me ? accent : ink2;
           c.font = (me ? "600 " : "") + "11px " + css("--sans");
-          if (x0 + tw < gut + pw) c.fillText(label, x0, gy + 9);
+          c.textAlign = "left";
+          c.fillText(label, lx, gy + 12);
         }
       } else if (r.kind === "arcs") {
         c.font = "11px " + css("--sans");
         c.fillStyle = ink2;
         c.textAlign = "left";
-        c.fillText("Linked elements", 4, y + r.h - 12);
+        c.fillText("Linked elements", 4, y + r.h - 14);
         const base = y + r.h - 4,
           tx = X(L.tss),
           mx = Math.max(...L.enhancers.map(e => e.grad[focus] || 0), 1e-9);
