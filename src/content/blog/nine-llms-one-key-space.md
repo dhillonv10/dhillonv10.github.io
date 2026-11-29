@@ -139,8 +139,4 @@ A concurrent preprint, [The Platonic Representation Hypothesis in Jacobian-Space
 - One comparison shows a small loss: attaching a new model as a _donor_ is slightly worse than the joint hub (596 swap wins against 676, p = 0.03; 36.4% against 36.6%).
 - In developing the unpaired fit I looked at how many true correspondences each variant recovered on training facts. The final fit never uses them, and all reported numbers are on held-out facts.
 
-## Reproducing this
-
-One script. The full run is about 11 hours on an M4 MacBook with 128 GB for all nine models; with keys cached, the final fits and swap tests take about five.
-
 _Thanks to the authors of Plato's Key for a post that made the next question obvious._
