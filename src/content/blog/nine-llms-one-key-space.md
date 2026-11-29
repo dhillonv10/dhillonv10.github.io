@@ -12,11 +12,11 @@ description: "Nine open LLMs share one key space: nine maps into it transfer fac
 ---
 
 ![Overview: read each model's key, fit one map per model into a shared space, carry a key through it, swap it into the recipient](/figures/kh_fig1_overview.webp)
-_One shared space for nine LLMs. (a) Each model builds a key for a fact at the last subject token. (b) One rotation and scale per model maps those keys into a single shared space. (c) Any model's key reaches any other model through that space. (d) Swapped into the recipient, it makes the recipient give the donor's answer._
+_One shared space for nine LLMs. (a) Each model builds a key for a fact at the last subject token. (b) One rotation and scale per model maps those keys into a single shared space. (c) Any model's key reaches any other model through that space. (d) Swapped into the recipient, it makes the recipient give the donor's answer. The France/Germany prompt is an illustration; the numbers under it are measured._
 
 ## What Plato's Key left open
 
-Last week Hazy Research published [Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (Vivien Cheng, Jerry Liu, Morris Yau, Chris Ré). When an LLM recalls "The capital of France is Paris", early layers build a _key_ at the last token of the subject, and later layers use it to retrieve the answer. Their finding: take that key from model A, apply a rotation and one global scale fitted in closed form, write it into model B, and B produces A's answer. It works across twelve models from eight families.
+On 25 November Hazy Research published [Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (Vivien Cheng, Jerry Liu, Morris Yau, Chris Ré). When an LLM recalls "The capital of France is Paris", early layers build a _key_ at the last token of the subject, and later layers use it to retrieve the answer. Their finding: take that key from model A, apply a rotation and one global scale fitted in closed form, write it into model B, and B produces A's answer. It works across twelve models from eight families.
 
 The post ends with questions it does not answer. Two of them are about the same thing:
 
@@ -33,7 +33,7 @@ Pairwise rotations cannot settle the first question. With N models there are N(N
 
 So the test is direct. Fit the hub, route every pair through it, and compare with the pairwise rotation on the original metric. Then push on it three ways: attach a model the hub has never seen with a single map, cut the hub down to fewer dimensions, and try to find it with no paired facts at all.
 
-**What I found, in short.** On nine open models from 1.5B to 14B parameters, one 1,536-dimensional space with nine maps transfers facts between all 72 ordered pairs as well as 36 separate pairwise fits. A model left out of the fit joins with one more map and no measurable loss. The same space can be recovered with no paired facts, at about half strength, and only because the hub lets models reach each other indirectly.
+**What I found, in short.** On nine open models from 1.5B to 14B parameters, one 1,536-dimensional space with nine maps transfers facts between all 72 ordered pairs as well as 36 separate pairwise fits. A model left out of the fit joins with one more map and no measurable loss. The same space can be recovered without telling the fit which key belongs to which fact, at about half strength. In my experiments that only worked by routing models through each other, which a hub makes possible.
 
 I fixed four pass/fail criteria before the final run. Three passed and one failed, and each is marked below.
 
@@ -41,10 +41,12 @@ I fixed four pass/fail criteria before the final run. Three passed and one faile
 
 - **Models.** Nine base models from seven families: Qwen2.5 (1.5B, 7B, 14B), Mistral-7B, Falcon3-7B, Granite-3.1-8B, DeepSeek-7B, Llama-3.1-8B, Gemma-2-9B. Hidden widths run from 1,536 to 5,120.
 - **Facts.** All 21,919 CounterFact facts (34 relations), split by subject into train, validation and test. Maps are fitted on train, layers chosen on validation, and every number below is on test.
+- **Recall.** A model "recalls" a fact if its greedy continuation of the prompt starts with the answer. The nine models recall 16–25% of CounterFact by that test. As in the original post, swaps for a pair use only test facts that both models recall.
 - **Keys.** The hidden state at the last subject token, at one layer per model, chosen by a self-swap on validation facts.
-- **Metric.** The original one: swap the key of fact S into the prompt of fact T and count how often the recipient generates S's answer. 500 swaps per ordered pair, 72 pairs, 36,000 swaps per condition.
+- **Metric.** The original one: swap the key of fact S into the prompt of fact T, where S and T share a relation and differ in answer, and count how often the recipient's continuation starts with S's answer. 500 swaps per ordered pair, 72 pairs, 36,000 swaps per condition.
 - **Pairwise baseline.** The post's map: centre, orthogonal Procrustes, one global scale.
-- **The hub.** Each model gets a centre, a scale, and a matrix with orthonormal columns into a shared 1,536-dimensional space, fitted jointly by generalised Procrustes: alternate between "a fact's point in the hub is the average over models" and "re-fit each model to those points". A→B is still a rotation and a scale, factored through the hub.
+- **The hub.** Each model gets a centre, a scale, and a matrix with orthonormal columns into a shared 1,536-dimensional space, fitted jointly by generalised Procrustes: alternate between "a fact's point in the hub is the average over models" and "re-fit each model to those points". The hub's width is that of the narrowest model. A→B is then a scale and an orthogonal map of rank at most 1,536, factored through the hub.
+- **Fitting data.** Unless stated, maps are fitted on all training facts, whether or not a model recalls them. The original post fits on recalled facts only. I ran both: all-facts fits are better for pairwise and hub alike (39.9% against 34.9%, and 41.3% against 36.6%). The new-model and dimension experiments below were run on recalled-fact fits, so their absolute numbers sit about five points under the headline table.
 - **Controls.** Self-swap (the recipient's own key, no map) as the ceiling; a rotation fitted on shuffled pairs as the floor.
 
 ## Main result: one space does the work of 36 maps
@@ -81,7 +83,7 @@ If the space is really shared, a model that played no part in building it should
 
 ![Headline numbers and the new-model result](/figures/kh_fig4_headline.webp)
 
-- **Criterion 3: a new model joins with one map and keeps at least 95% of the joint hub.** Pass, 100.0% (95% CI 98.9–100.6%).
+- **Criterion 3: a new model joins with one map and keeps at least 95% of the joint hub.** Pass, 100.0% (95% CI 98.9–100.6%): 36.5% against 36.6% for the jointly fitted hub.
 
 With pairwise maps a tenth model costs nine new fits. Here it costs one.
 
@@ -95,7 +97,7 @@ Cutting the hub to its first 1,024 dimensions changes nothing. At 256 it keeps 8
 
 ### The hub can be found with no paired facts, at half strength
 
-Everything above uses paired data: the same fact run through every model. Can the hub be found without it?
+Everything above uses paired data: the same fact run through every model, with the fit told which key is which. Can the hub be found without that? Here "unpaired" means the correspondence is hidden: every model's keys come from the same pool of training facts, but the fit only sees each model's cloud of points, never which point is which fact. That is the setting Wasserstein Procrustes is designed for, and it is easier than aligning models that were run on unrelated text.
 
 ![The unpaired hub](/figures/kh_fig7_unpaired.webp)
 
@@ -107,7 +109,7 @@ A hub does not need all 36. It needs one working route per model. So I fitted ev
 
 That is short of my bar and I am reporting it as a fail. It is also far from nothing: 19.3% transfer against a 1.9% floor, and every one of the 72 pairs beats the shuffled control by the same per-pair test used above (the lowest pair is 10.6%). In the right panel, a fact's nearest neighbour in another model is the same fact 71% of the time, in a space that was never told which facts correspond.
 
-A weaker setting behaves similarly. If the anchor model and the other models see entirely disjoint facts, and the only shared information is which of the 34 relations each prompt asks about, transfer is 15.6%.
+A second setting removes the shared pool. If the anchor model and the other models see entirely disjoint facts, and the only shared information is which of the 34 relations each prompt asks about, transfer is 15.6%.
 
 So the shared space is recoverable from the geometry of each model's keys alone, at about half strength, and it is the hub that makes this possible: the nine models help each other across the gaps where a pair will not align directly.
 
@@ -119,7 +121,7 @@ My first full run looked like bad news for a shared space. A third of the pairs 
 
 Neither cause was geometry.
 
-**A missing start token.** Mistral, Llama and Gemma tokenizers put a start token in front of every prompt; the other six do not. Without one, a prompt that opens with a one-token subject ("Paris, the…") puts the key at sequence position 0, and the state at position 0 is enormous. In two small models I checked, fewer than 1% of keys carried 83–98% of the total norm. A map with one global scale gets fitted to those few keys and is wrong for the rest. Prepending a start token for every model took the median pair from 18% to 33% (panel 2).
+**A missing start token.** This was my setup, not anything in the original post. Mistral, Llama and Gemma tokenizers put a start token in front of every prompt; the other six do not. Without one, a prompt that opens with a one-token subject ("Paris, the…") puts the key at sequence position 0, and the state at position 0 is enormous. In two small models I checked, fewer than 1% of keys carried 83–98% of the total norm. A map with one global scale gets fitted to those few keys and is wrong for the rest. Prepending a start token for every model (the model's own, or its end-of-text token where it has none) took the median pair from 18% to 33% (panel 2).
 
 **Twenty-two oversized keys.** That left DeepSeek as a weak donor. Of its 21,919 keys, 22 were about 100 times larger than the median and held 91% of the norm, which put its global scale off by a factor of three. These are not position-0 keys and I do not know what makes them special. Dropping any key more than three times the model's median norm, a rule that removes nothing from the other eight models, brought DeepSeek in line (panel 3).
 
@@ -127,13 +129,14 @@ Look at the norm distribution of your keys before fitting anything with a global
 
 ## Related work
 
-Shared spaces across models are not a new idea. [Harnessing the Universal Geometry of Embeddings](https://arxiv.org/abs/2505.12540) (Jha, Zhang, Shmatikov, Morris) translates between text _embedding_ models through a learned shared latent, without paired data, using adversarial training. What is tested here is different in kind: hidden-state keys inside generative LLMs, closed-form maps, and a causal test in which the mapped state has to make another model produce the right answer.
+Neither shared spaces nor the tools used here are new. Generalised Procrustes is decades old, and aligning many embedding spaces into one common space, with and without supervision, is well studied for multilingual word vectors; [Unsupervised Hyperalignment for Multilingual Word Embeddings](https://arxiv.org/abs/1811.01124) (Alaux, Grave, Cuturi, Joulin) is the closest precedent for the unpaired hub, and makes the same point that mapping everything onto one pivot degrades indirect pairs. [Harnessing the Universal Geometry of Embeddings](https://arxiv.org/abs/2505.12540) (Jha, Zhang, Shmatikov, Morris) translates between text _embedding_ models through a learned shared latent, without paired data, using adversarial training. What is tested here is different in kind: hidden-state keys inside generative LLMs, closed-form maps, and a causal test in which the mapped state has to make another model produce the right answer.
 
 A concurrent preprint, [The Platonic Representation Hypothesis in Jacobian-Space](https://arxiv.org/abs/2611.33304) (Murphy, Brostow), finds that a rotation fitted on a subset of words carries steering vectors between language and vision models. It fits rotations pair by pair; it does not fit one space for all models. It is further evidence that the pairwise picture holds well beyond factual recall.
 
 ## Limits
 
-- Nine models up to 14B, one dataset, one task (single-hop factual recall), one layer per model, one random seed. The original post goes to 27B and selects layers per pair.
+- Nine models up to 14B, one dataset, one task (single-hop factual recall), one layer per model, one random seed.
+- The 72 pairs come from nine models, so they are not independent. The confidence intervals resample pairs and swaps as if they were, and are narrower than they should be. The original post goes to 27B and selects layers per pair.
 - "Shared space" here means something specific: one set of maps that reproduces every pairwise transfer. It does not show that the models compute with that space in the same way, or that it extends beyond subject keys.
 - The outlier rule (drop keys above three times the median norm) was added after I saw DeepSeek's results. It is one fixed rule for all models, but it was not planned in advance.
 - One comparison shows a small loss: attaching a new model as a _donor_ is slightly worse than the joint hub (596 swap wins against 676, p = 0.03; 36.4% against 36.6%).
