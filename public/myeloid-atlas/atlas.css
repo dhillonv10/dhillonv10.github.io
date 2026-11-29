@@ -59,9 +59,11 @@ html[data-theme="dark"] {
 #atlas .small{font-size:12.5px}
 #atlas .tiny{font-size:11.5px}
 #atlas .disclaimer{color:var(--ink-3);font-size:12.5px;text-align:center;max-width:720px;margin:18px auto 0;border-top:1px solid var(--line);padding-top:16px}
-#atlas .home{display:grid;grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(240px,290px);gap:14px;align-items:start}
-@media (max-width:1050px){#atlas .home{grid-template-columns:minmax(0,1fr)}
-#atlas .home .centre{order:-1}}
+#atlas .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"centre centre" "guide starts";gap:14px;align-items:start}
+#atlas .home .centre{grid-area:centre}
+#atlas .home .guide-card{grid-area:guide}
+#atlas .home .starts-card{grid-area:starts}
+@media (max-width:800px){#atlas .home{grid-template-columns:minmax(0,1fr);grid-template-areas:"centre" "guide" "starts"}}
 #atlas details.acc{border-top:1px solid var(--line)}
 #atlas details.acc:first-of-type{border-top:0}
 #atlas details.acc summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center}
@@ -75,13 +77,14 @@ html[data-theme="dark"] {
 #atlas .centre .lead{color:var(--ink-3);font-size:14.5px;margin:0 0 14px}
 #atlas .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 #atlas .matrix-wrap{overflow-x:auto;margin:22px auto 0;max-width:100%}
-#atlas table.matrix{border-collapse:separate;border-spacing:3px;margin:0 auto}
+#atlas table.matrix{border-collapse:separate;border-spacing:3px;margin:0 auto;padding-right:44px}
 #atlas table.matrix th{font-weight:500;font-size:12px;color:var(--ink-2);padding:2px 6px;white-space:nowrap}
 #atlas table.matrix th.grp{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;border-bottom:2px solid var(--line);padding-bottom:3px}
-#atlas table.matrix th.row{text-align:right;font-weight:600;color:var(--ink);font-size:13px}
+#atlas table.matrix th.tier span{position:sticky;left:4px;display:inline-block}
+#atlas table.matrix th.row{text-align:right;font-weight:600;color:var(--ink);font-size:13px;position:sticky;left:0;z-index:1;background:var(--card)}
 #atlas table.matrix th.tier{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding-top:10px}
 #atlas table.matrix th.col.rot{height:110px;vertical-align:bottom;padding:0}
-#atlas table.matrix th.col.rot span{display:block;transform:rotate(-55deg);transform-origin:left bottom;width:22px;white-space:nowrap;margin-left:12px}
+#atlas table.matrix th.col.rot span{display:block;transform:rotate(-55deg);transform-origin:left bottom;width:1px;white-space:nowrap;margin-left:45%}
 #atlas table.matrix th.grp{padding-left:0;padding-right:0}
 #atlas .cell{display:block;border:0;border-radius:4px;cursor:pointer;font-size:12px;font-variant-numeric:tabular-nums;padding:0}
 #atlas .cell:hover{outline:2px solid var(--ink);outline-offset:1px}
@@ -166,5 +169,3 @@ html[data-theme="dark"] {
 #atlas table.matrix th.col.rot span{font-size:11px}
 #atlas .figure .big{font-weight:600}
 #atlas a.chip,#atlas .starts a,#atlas a.pill{text-decoration:none}
-#atlas .home{grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(210px,260px)}
-@media (max-width:1050px){#atlas .home{grid-template-columns:minmax(0,1fr)}}

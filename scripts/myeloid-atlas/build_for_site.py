@@ -90,8 +90,6 @@ SITE_FIT = """
 #atlas table.matrix th.col.rot span{font-size:11px}
 #atlas .figure .big{font-weight:600}
 #atlas a.chip,#atlas .starts a,#atlas a.pill{text-decoration:none}
-#atlas .home{grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(210px,260px)}
-@media (max-width:1050px){#atlas .home{grid-template-columns:minmax(0,1fr)}}
 """
 out_css = TOKENS + scope(css) + SITE_FIT
 

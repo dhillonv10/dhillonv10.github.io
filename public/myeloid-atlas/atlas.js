@@ -383,7 +383,7 @@
       m = METRICS[A.ui.metric];
     const guide = h(
       "aside",
-      { class: "card" },
+      { class: "card guide-card" },
       h("h2", { class: "label" }, "How to read the atlas"),
       h(
         "div",
@@ -446,8 +446,14 @@
           ? Math.max(0.2, ...vals)
           : Math.max(...vals, 1e-9);
     const big = a.states.length <= 8,
-      cw = big ? 92 : 22,
-      ch = a.loci.length <= 12 ? 40 : 20;
+      avail = (app.clientWidth || 1000) - 48;
+    const cw = big
+        ? 92
+        : Math.max(
+            12,
+            Math.min(22, Math.floor((avail - 154) / a.states.length) - 3)
+          ),
+      ch = a.loci.length <= 12 ? 40 : cw < 18 ? 16 : 20;
     const tbl = h("table", { class: "matrix" });
     tbl.append(
       h(
@@ -489,7 +495,7 @@
             h(
               "th",
               { class: "tier", colspan: a.states.length + 1 },
-              TIER_NAME[l.tier] || l.tier
+              h("span", {}, TIER_NAME[l.tier] || l.tier)
             )
           )
         );
@@ -617,7 +623,7 @@
     );
     const starts = h(
       "aside",
-      { class: "card" },
+      { class: "card starts-card" },
       h("h2", { class: "label" }, "Places to start"),
       h(
         "p",
@@ -648,6 +654,11 @@
       )
     );
     app.replaceChildren(h("div", { class: "home" }, guide, centre, starts));
+    A.redraw = () => {
+      const y = window.scrollY;
+      renderHome(app);
+      window.scrollTo(0, y);
+    };
   }
 
   /* ---------- locus ---------- */
