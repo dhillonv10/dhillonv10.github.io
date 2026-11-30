@@ -382,12 +382,11 @@
     const a = A.atlas,
       m = METRICS[A.ui.metric];
     const guide = h(
-      "aside",
-      { class: "card guide-card" },
-      h("h2", { class: "label" }, "How to read the atlas"),
+      "div",
+      { id: "side-guide", role: "tabpanel", "aria-labelledby": "tab-guide" },
       h(
         "div",
-        { style: { marginTop: "8px" } },
+        {},
         [
           [
             "About",
@@ -446,7 +445,10 @@
           ? Math.max(0.2, ...vals)
           : Math.max(...vals, 1e-9);
     const big = a.states.length <= 8,
-      avail = (app.clientWidth || 1000) - 48;
+      avail =
+        (app.clientWidth || 1000) -
+        48 -
+        (matchMedia("(max-width:1100px)").matches ? 0 : 336);
     const cw = big
         ? 92
         : Math.max(
@@ -622,12 +624,11 @@
       disclaimer()
     );
     const starts = h(
-      "aside",
-      { class: "card starts-card" },
-      h("h2", { class: "label" }, "Places to start"),
+      "div",
+      { id: "side-starts", role: "tabpanel", "aria-labelledby": "tab-starts" },
       h(
         "p",
-        { class: "tiny muted", style: { margin: "6px 0 0" } },
+        { class: "tiny muted", style: { margin: "0" } },
         "Strongest signals in this run, one per kind of view."
       ),
       h(
@@ -653,7 +654,60 @@
         )
       )
     );
-    app.replaceChildren(h("div", { class: "home" }, guide, centre, starts));
+    const ui = A.ui;
+    if (!ui.side) {
+      ui.side = "guide";
+      try {
+        if (localStorage.getItem("atlas-side") === "starts") ui.side = "starts";
+      } catch (e) {}
+    }
+    const TABS = [
+      ["guide", "How to read", guide],
+      ["starts", "Places to start", starts],
+    ];
+    const panel = h(
+      "aside",
+      {
+        class: "card side" + (ui.sideOpen ? " open" : ""),
+        "aria-label": "Guide and places to start",
+      },
+      h(
+        "div",
+        { class: "side-tabs", role: "tablist" },
+        TABS.map(([k, label]) =>
+          h(
+            "button",
+            {
+              type: "button",
+              role: "tab",
+              id: "tab-" + k,
+              "aria-controls": "side-" + k,
+              "aria-selected": String(ui.side === k),
+              onclick: () => {
+                const narrow = matchMedia("(max-width:1100px)").matches;
+                ui.sideOpen = narrow && ui.side === k ? !ui.sideOpen : true;
+                ui.side = k;
+                try {
+                  localStorage.setItem("atlas-side", k);
+                } catch (e) {}
+                A.redraw();
+              },
+            },
+            label,
+            h("span", { class: "chev", "aria-hidden": "true" }, "▾")
+          )
+        )
+      ),
+      h(
+        "div",
+        { class: "side-body" },
+        TABS.map(([k, , body]) => {
+          body.hidden = ui.side !== k;
+          return body;
+        })
+      )
+    );
+    app.replaceChildren(h("div", { class: "home" }, panel, centre));
     A.redraw = () => {
       const y = window.scrollY;
       renderHome(app);
