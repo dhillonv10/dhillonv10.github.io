@@ -59,11 +59,23 @@ html[data-theme="dark"] {
 #atlas .small{font-size:12.5px}
 #atlas .tiny{font-size:11.5px}
 #atlas .disclaimer{color:var(--ink-3);font-size:12.5px;text-align:center;max-width:720px;margin:18px auto 0;border-top:1px solid var(--line);padding-top:16px}
-#atlas .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"centre centre" "guide starts";gap:14px;align-items:start}
-#atlas .home .centre{grid-area:centre}
-#atlas .home .guide-card{grid-area:guide}
-#atlas .home .starts-card{grid-area:starts}
-@media (max-width:800px){#atlas .home{grid-template-columns:minmax(0,1fr);grid-template-areas:"centre" "guide" "starts"}}
+#atlas .home{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+#atlas .side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding:0 18px 14px}
+#atlas .side-tabs{display:flex;position:sticky;top:0;background:var(--card);z-index:2;margin:0 -18px;padding:0 18px}
+#atlas .side-tabs button{flex:1;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-3);background:none;border:0;border-bottom:2px solid var(--line);padding:13px 4px 10px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px}
+#atlas .side-tabs button:hover{color:var(--ink)}
+#atlas .side-tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+#atlas .side-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#atlas .side-tabs .chev{display:none;font-size:10px;transition:transform .15s}
+#atlas .side-body{padding-top:10px}
+@media (max-width:1100px){#atlas .home{grid-template-columns:minmax(0,1fr)}
+#atlas .side{position:static;max-height:none;overflow:visible}
+#atlas .side-tabs .chev{display:inline}
+#atlas .side:not(.open) .side-body{display:none}
+#atlas .side:not(.open){padding-bottom:0}
+#atlas .side:not(.open) .side-tabs button{border-bottom-color:transparent;color:var(--ink-2)}
+#atlas .side:not(.open) .side-tabs button:hover{color:var(--accent)}
+#atlas .side.open .side-tabs button[aria-selected="true"] .chev{transform:rotate(180deg)}}
 #atlas details.acc{border-top:1px solid var(--line)}
 #atlas details.acc:first-of-type{border-top:0}
 #atlas details.acc summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center}

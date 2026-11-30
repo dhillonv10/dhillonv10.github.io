@@ -76,9 +76,25 @@ h2.label,.label{font-size:13.5px;font-weight:500;letter-spacing:.09em;text-trans
 .disclaimer{color:var(--ink-3);font-size:12.5px;text-align:center;max-width:720px;margin:18px auto 0;border-top:1px solid var(--line);padding-top:16px}
 
 /* home */
-.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"centre centre" "guide starts";gap:14px;align-items:start}
-.home .centre{grid-area:centre} .home .guide-card{grid-area:guide} .home .starts-card{grid-area:starts}
-@media (max-width:800px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"centre" "guide" "starts"}}
+.home{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding:0 18px 14px}
+.side-tabs{display:flex;position:sticky;top:0;background:var(--card);z-index:2;margin:0 -18px;padding:0 18px}
+.side-tabs button{flex:1;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-3);background:none;border:0;border-bottom:2px solid var(--line);padding:13px 4px 10px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px}
+.side-tabs button:hover{color:var(--ink)}
+.side-tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.side-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.side-tabs .chev{display:none;font-size:10px;transition:transform .15s}
+.side-body{padding-top:10px}
+@media (max-width:1100px){
+  .home{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;max-height:none;overflow:visible}
+  .side-tabs .chev{display:inline}
+  .side:not(.open) .side-body{display:none}
+  .side:not(.open){padding-bottom:0}
+  .side:not(.open) .side-tabs button{border-bottom-color:transparent;color:var(--ink-2)}
+  .side:not(.open) .side-tabs button:hover{color:var(--accent)}
+  .side.open .side-tabs button[aria-selected="true"] .chev{transform:rotate(180deg)}
+}
 details.acc{border-top:1px solid var(--line)} details.acc:first-of-type{border-top:0}
 details.acc summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center}
 details.acc summary::-webkit-details-marker{display:none}
@@ -273,7 +289,7 @@ const METRICS = { expr: ['Expression', 'CPM, log scale', b => b.expr == null ? n
   n_enh: ['Linked elements', 'elements the model links to the gene', b => b.n_enh, v => String(v), b => b.n_enh] };
 function renderHome(app) {
   const a = A.atlas, m = METRICS[A.ui.metric];
-  const guide = h('aside', { class: 'card guide-card' }, h('h2', { class: 'label' }, 'How to read the atlas'), h('div', { style: { marginTop: '8px' } },
+  const guide = h('div', { id: 'side-guide', role: 'tabpanel', 'aria-labelledby': 'tab-guide' }, h('div', {},
     [['About', 'Each locus is a 1 Mb window of the reference genome. AlphaGenome 2 predicts what that sequence does in one cell state at a time: RNA, chromatin accessibility, six histone marks, CpG methylation, and which elements control the gene. Nothing here was measured in a patient.', true],
      ['Cell states', 'Two kinds. Reference states (bone-marrow stem cells, progenitors, monocytes) are conditions the model was trained on. AML states are built from public single cells of AML patients, with healthy-donor cells from the same dataset as the matched control. Compare AML states with their matched control, not with reference states.'],
      ['Open a locus', 'Click any cell of the matrix. The locus page stacks every track for the states you choose, on one shared scale per track, with the gene models and the linked elements above them.'],
@@ -285,7 +301,7 @@ function renderHome(app) {
   const groups = []; a.states.forEach((s, i) => { const g = groups[groups.length - 1]; if (g && g.name === s.group) g.idx.push(i); else groups.push({ name: s.group, idx: [i] }); });
   const vals = []; a.loci.forEach(l => l.by_state.forEach(b => { if (b) { const v = m[2](b); if (v != null) vals.push(v); } }));
   const lo = A.ui.metric === 'pmeth' ? 0 : Math.min(...vals, 0), hi = A.ui.metric === 'pmeth' ? Math.max(0.2, ...vals) : Math.max(...vals, 1e-9);
-  const big = a.states.length <= 8, avail = (app.clientWidth || 1000) - 48;
+  const big = a.states.length <= 8, avail = (app.clientWidth || 1000) - 48 - (matchMedia('(max-width:1100px)').matches ? 0 : 336);
   const cw = big ? 92 : Math.max(12, Math.min(22, Math.floor((avail - 154) / a.states.length) - 3)), ch = a.loci.length <= 12 ? 40 : (cw < 18 ? 16 : 20);
   const tbl = h('table', { class: 'matrix' });
   tbl.append(h('tr', {}, h('th'), groups.map(g => { const full = GROUP_NAME[g.name] || g.name, fits = full.length * 7.5 < g.idx.length * (cw + 3);
@@ -312,9 +328,16 @@ function renderHome(app) {
       h('span', {}, (A.ui.metric === 'expr' ? fmt(Math.pow(10, hi) - 1, 0) + ' CPM' : m[3](hi)) + ' · ' + m[1])),
     a.meta.run_mode === 'smoke' ? h('p', { class: 'small muted', style: { marginTop: '14px' } }, 'This is the small test run: ' + a.loci.length + ' of ' + a.meta.planned_loci + ' planned loci and ' + a.states.length + ' cell states. The matrix fills in when the full run is loaded.') : null,
     disclaimer());
-  const starts = h('aside', { class: 'card starts-card' }, h('h2', { class: 'label' }, 'Places to start'), h('p', { class: 'tiny muted', style: { margin: '6px 0 0' } }, 'Strongest signals in this run, one per kind of view.'),
+  const starts = h('div', { id: 'side-starts', role: 'tabpanel', 'aria-labelledby': 'tab-starts' }, h('p', { class: 'tiny muted', style: { margin: '0' } }, 'Strongest signals in this run, one per kind of view.'),
     h('ol', { class: 'starts' }, a.findings.map((f, i) => h('li', {}, h('a', { href: '#' + f.href }, h('span', { class: 'n' }, i + 1), h('span', {}, h('b', {}, f.title), h('span', { class: 'tag' }, f.tag), h('span', { class: 'sub' }, f.sub)))))));
-  app.replaceChildren(h('div', { class: 'home' }, guide, centre, starts));
+  const ui = A.ui; if (!ui.side) { ui.side = 'guide'; try { if (localStorage.getItem('atlas-side') === 'starts') ui.side = 'starts'; } catch (e) {} }
+  const TABS = [['guide', 'How to read', guide], ['starts', 'Places to start', starts]];
+  const panel = h('aside', { class: 'card side' + (ui.sideOpen ? ' open' : ''), 'aria-label': 'Guide and places to start' },
+    h('div', { class: 'side-tabs', role: 'tablist' }, TABS.map(([k, label]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + k, 'aria-controls': 'side-' + k, 'aria-selected': String(ui.side === k),
+      onclick: () => { const narrow = matchMedia('(max-width:1100px)').matches; ui.sideOpen = narrow && ui.side === k ? !ui.sideOpen : true; ui.side = k;
+        try { localStorage.setItem('atlas-side', k); } catch (e) {} A.redraw(); } }, label, h('span', { class: 'chev', 'aria-hidden': 'true' }, '▾')))),
+    h('div', { class: 'side-body' }, TABS.map(([k, , body]) => { body.hidden = ui.side !== k; return body; })));
+  app.replaceChildren(h('div', { class: 'home' }, panel, centre));
   A.redraw = () => { const y = window.scrollY; renderHome(app); window.scrollTo(0, y); };
 }
 
@@ -391,12 +414,24 @@ function drawBrowser(cv, L, d, sel, focus) {
   const rnaKey = L.strand === '+' ? 'rna_plus' : 'rna_minus';
   let tracks = wide ? ['rna', 'acc', 'H3K27ac', 'H3K4me1', 'H3K4me3', 'H3K27me3'].concat(ui.marks ? ['H3K36me3', 'H3K9me3'] : [], ['meth', 'grad']) : ['rna', 'acc', 'meth', 'grad'];
   const series = t => t === 'rna' ? D[rnaKey] : D[t]; tracks = tracks.filter(t => series(t));
-  const LANE = 20, GAP = 2, HEAD = 18, rows = [{ kind: 'axis', h: 24 }, { kind: 'genes', h: 46 }, { kind: 'arcs', h: 44 }];
+  const W0 = cv.clientWidth, gut = W0 < 620 ? 104 : 168, pw = W0 - gut - 6, X = p => gut + (p - v0) / (v1 - v0) * pw;
+  // genes: interval packing so neither lines nor labels touch; the focus gene is always shown, on the top row
+  const PITCH = 28, MAXLV = 4, mc = cv.getContext('2d'), lvls = [], packed = []; let hiddenGenes = 0;
+  for (const g of L.genes.filter(g => g.end > v0 && g.start < v1).sort((p, q) => (q.name === L.gene) - (p.name === L.gene) || p.start - q.start)) {
+    const me = g.name === L.gene, label = g.name + (g.strand === '+' ? ' →' : ' ←');
+    mc.font = (me ? '600 ' : '') + '11px ' + css('--sans'); const tw = mc.measureText(label).width;
+    const x0 = Math.max(gut, X(g.start)), x1 = Math.max(x0 + 1, Math.min(gut + pw, X(g.end))), lx = Math.max(gut, Math.min(x0, gut + pw - tw));
+    const lo = Math.min(x0, lx) - 5, hi = Math.max(x1, lx + tw) + 5;
+    let lv = lvls.findIndex(iv => iv.every(([a, b]) => hi <= a || lo >= b));
+    if (lv < 0) { if (lvls.length >= MAXLV) { hiddenGenes++; continue; } lvls.push([]); lv = lvls.length - 1; }
+    lvls[lv].push([lo, hi]); packed.push({ g, me, label, x0, x1, lx, lv });
+  }
+  const LANE = 20, GAP = 2, HEAD = 18, rows = [{ kind: 'axis', h: 24 }, { kind: 'genes', h: 8 + Math.max(1, lvls.length) * PITCH }, { kind: 'arcs', h: 58 }];
   for (const t of tracks) { rows.push({ kind: 'head', h: HEAD, t }); for (const s of sel) rows.push({ kind: 'lane', h: LANE + GAP, t, s }); rows.push({ kind: 'pad', h: 6 }); }
   const H = rows.reduce((x, r) => x + r.h, 0);
-  const [c, W] = setupCanvas(cv, H), gut = W < 620 ? 104 : 168, pw = W - gut - 6, X = p => gut + (p - v0) / (v1 - v0) * pw;
+  const [c] = setupCanvas(cv, H);
   const ink = css('--ink'), ink2 = css('--ink-2'), ink3 = css('--ink-3'), line = css('--line'), trackBg = css('--track'), accent = css('--accent');
-  c.clearRect(0, 0, W, H); c.textBaseline = 'middle';
+  c.clearRect(0, 0, W0, H); c.textBaseline = 'middle';
   let y = 0; const layout = [];
   const ymax = {}; for (const t of tracks) { if (t === 'meth') { ymax[t] = 1; continue; } let m = 0; for (const s of sel) { const f = series(t)[s]; for (let i = 0; i < f.length; i++) if (f[i] > m) m = f[i]; } ymax[t] = m || 1; }
   for (const r of rows) {
@@ -408,17 +443,15 @@ function drawBrowser(cv, L, d, sel, focus) {
       c.textAlign = 'left'; c.fillText(L.chrom, 4, y + 9);
     } else if (r.kind === 'genes') {
       c.font = '11px ' + css('--sans'); c.textAlign = 'left'; c.fillStyle = ink2; c.fillText('Genes', 4, y + 12);
-      const levels = [-1e9, -1e9, -1e9];
-      for (const g of L.genes.filter(g => g.end > v0 && g.start < v1).sort((p, q) => (q.name === L.gene) - (p.name === L.gene) || p.start - q.start)) {
-        const x0 = Math.max(gut, X(g.start)), x1 = Math.min(gut + pw, X(g.end)), me = g.name === L.gene, label = g.name + (g.strand === '+' ? ' →' : ' ←'), tw = c.measureText(label).width;
-        let lv = levels.findIndex(e => e < x0 - 6); if (lv < 0) { if (!me) continue; lv = 0; }
-        levels[lv] = Math.max(x1, x0 + tw) + 4; const gy = y + 8 + lv * 14;
-        c.strokeStyle = me ? accent : ink3; c.fillStyle = me ? accent : ink3; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, gy); c.lineTo(Math.max(x1, x0 + 1), gy); c.stroke();
+      if (hiddenGenes) { c.font = '10.5px ' + css('--sans'); c.fillStyle = ink3; c.fillText('+' + hiddenGenes + ' more', 4, y + 28); }
+      for (const q of packed) {
+        const { g, me, label, x0, x1, lx } = q, gy = y + 10 + q.lv * PITCH;
+        c.strokeStyle = me ? accent : ink3; c.fillStyle = me ? accent : ink3; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, gy); c.lineTo(x1, gy); c.stroke();
         for (const [es, ee] of g.exons) { if (ee < v0 || es > v1) continue; const ex0 = Math.max(gut, X(es)); c.fillRect(ex0, gy - 3, Math.max(1, Math.min(gut + pw, X(ee)) - ex0), 6); }
-        c.fillStyle = me ? accent : ink2; c.font = (me ? '600 ' : '') + '11px ' + css('--sans'); if (x0 + tw < gut + pw) c.fillText(label, x0, gy + 9);
+        c.fillStyle = me ? accent : ink2; c.font = (me ? '600 ' : '') + '11px ' + css('--sans'); c.textAlign = 'left'; c.fillText(label, lx, gy + 12);
       }
     } else if (r.kind === 'arcs') {
-      c.font = '11px ' + css('--sans'); c.fillStyle = ink2; c.textAlign = 'left'; c.fillText('Linked elements', 4, y + r.h - 12);
+      c.font = '11px ' + css('--sans'); c.fillStyle = ink2; c.textAlign = 'left'; c.fillText('Linked elements', 4, y + r.h - 14);
       const base = y + r.h - 4, tx = X(L.tss), mx = Math.max(...L.enhancers.map(e => e.grad[focus] || 0), 1e-9);
       c.strokeStyle = line; c.beginPath(); c.moveTo(gut, base); c.lineTo(gut + pw, base); c.stroke();
       for (const e of L.enhancers) { const mid = (e.start + e.end) / 2; if (mid < v0 || mid > v1) continue; const x = X(mid), g = e.grad[focus];
