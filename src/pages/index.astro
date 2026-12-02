@@ -8,13 +8,18 @@ import Hr from "@components/Hr.astro";
 import Card from "@components/Card";
 import getSortedPosts from "@utils/getSortedPosts";
 import postKind from "@utils/postKind";
-import { SECTIONS } from "@config";
+import { SECTIONS, SECTION_ORDER } from "@config";
 
 const posts = await getPosts();
 
 const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(post => postKind(post) === "feature");
-const recentPosts = sortedPosts.filter(post => postKind(post) === "note");
+// One list per section, newest first. Brief Notes is always shown and capped at 4;
+// the other sections appear only once they have a post.
+const sections = SECTION_ORDER.map(key => ({
+  key,
+  ...SECTIONS[key],
+  posts: sortedPosts.filter(post => postKind(post) === key),
+})).filter(s => s.key === "note" || s.posts.length > 0);
 ---
 
 <Layout>
@@ -73,42 +78,27 @@ const recentPosts = sortedPosts.filter(post => postKind(post) === "note");
     <Hr />
 
     {
-      featuredPosts.length > 0 && (
+      sections.map((s, i) => (
         <>
-          <section id="featured">
-            <h2>{SECTIONS.feature}</h2>
+          <section class="home-section" id={`section-${s.key}`}>
+            <h2>{s.title}</h2>
+            {s.blurb && <p class="section-blurb">{s.blurb}</p>}
             <ul>
-              {featuredPosts.map(({ data, slug }) => (
-                <Card
-                  href={`/posts/${slug}/`}
-                  frontmatter={data}
-                  secHeading={false}
-                />
-              ))}
+              {(s.key === "note" ? s.posts.slice(0, 4) : s.posts).map(
+                ({ data, slug }) => (
+                  <Card
+                    href={`/posts/${slug}/`}
+                    frontmatter={data}
+                    secHeading={false}
+                  />
+                )
+              )}
             </ul>
           </section>
-          <Hr />
+          {i < sections.length - 1 && <Hr />}
         </>
-      )
+      ))
     }
-
-    <section id="recent-posts">
-      <h2>{SECTIONS.note}</h2>
-      <ul>
-        {
-          recentPosts.map(
-            ({ data, slug }, index) =>
-              index < 4 && (
-                <Card
-                  href={`/posts/${slug}/`}
-                  frontmatter={data}
-                  secHeading={false}
-                />
-              )
-          )
-        }
-      </ul>
-    </section>
 
     <div class="all-posts-btn-wrapper">
       <LinkButton href="/posts/">
@@ -152,18 +142,18 @@ const recentPosts = sortedPosts.filter(post => postKind(post) === "note");
     @apply mb-1 mt-1;
   }
 
-  /* ===== Featured & Recent Posts Sections ===== */
-  #featured,
-  #recent-posts {
+  /* ===== Post sections ===== */
+  .home-section {
     @apply pb-3 pt-8;
   }
-  #featured :global(ul > li:first-child),
-  #recent-posts :global(ul > li:first-child) {
+  .home-section :global(ul > li:first-child) {
     margin-top: 0.9rem;
   }
-  #featured h2,
-  #recent-posts h2 {
+  .home-section h2 {
     @apply text-2xl font-semibold tracking-wide;
+  }
+  .section-blurb {
+    @apply mt-1 text-sm italic opacity-70;
   }
   .all-posts-btn-wrapper {
     @apply my-8 text-center;

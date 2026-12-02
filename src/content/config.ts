@@ -11,8 +11,10 @@ const blog = defineCollection({
       title: z.string(),
       subtitle: z.string().optional(),
       takeaways: z.array(z.string()).optional(),
-      // "feature" = a longer, featured piece; "note" = everything else (default).
-      type: z.enum(["feature", "note"]).optional(),
+      // Which home-page section a post is listed under (see SECTIONS in config.ts).
+      // "feature" = Machina ex Machina, "plato" = Plato's Keyring, "benchmark" =
+      // Proving Ground, "note" = Brief Notes (the default).
+      type: z.enum(["feature", "plato", "benchmark", "note"]).optional(),
       featured: z.boolean().optional(), // older spelling of `type: feature`
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default([]),

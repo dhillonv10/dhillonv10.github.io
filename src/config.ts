@@ -18,13 +18,31 @@ export const GISCUS = {
   categoryId: "DIC_kwDOMAmurM4DKyOA",
 };
 
-// Names of the two post lists on the home page. Tag a post in its frontmatter:
-//   type: feature   -> listed under the first heading (your longer, featured pieces)
-//   type: note      -> listed under the second (the default when `type` is omitted)
+// The post lists on the home page, in the order they appear. Tag a post in its
+// frontmatter with `type:` and it is listed under that section:
+//   type: feature    -> Machina ex Machina: GRAFT and weight-space programming
+//   type: plato      -> Plato's Keyring: work that follows up Plato's Key
+//   type: benchmark  -> Proving Ground: benchmarks and where to trust a model
+//   type: note       -> Brief Notes (the default when `type` is omitted)
 export const SECTIONS = {
-  feature: "Machina ex Machina",
-  note: "Brief Notes",
+  feature: {
+    title: "Machina ex Machina",
+    blurb: "GRAFTs and weight-space programming",
+  },
+  plato: {
+    title: "Plato's Keyring",
+    blurb: "Follow-ups to Hazy Research's Plato's Key",
+  },
+  benchmark: {
+    title: "Proving Ground",
+    blurb: "Benchmarks, and where a model can be trusted",
+  },
+  note: {
+    title: "Brief Notes",
+    blurb: "",
+  },
 } as const;
+export const SECTION_ORDER = ["feature", "plato", "benchmark", "note"] as const;
 
 export const LOCALE = {
   lang: "en", // html lang code. Set this empty and default will be "en"

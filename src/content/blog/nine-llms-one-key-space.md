@@ -3,7 +3,7 @@ title: "Nine LLMs, one shared key space"
 author: Vik Dhillon
 pubDatetime: 2026-11-29T09:00:00-08:00
 slug: nine-llms-one-key-space
-type: note
+type: plato
 draft: false
 takeaways:
   - "**One shared space does the work of 36 pairwise maps.** On nine open models from 1.5B to 14B parameters, nine maps into one 1,536-dimensional space transfer facts between all 72 ordered pairs as well as 36 separate pairwise fits (41.3% against 39.9%). A model left out of the fit joins with a single map and no measurable loss."
