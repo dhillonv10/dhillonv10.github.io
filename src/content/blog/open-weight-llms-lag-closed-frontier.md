@@ -3,7 +3,7 @@ title: "How far open-weight LLMs trail the closed frontier"
 author: Vik Dhillon
 pubDatetime: 2026-11-23T12:00:00Z
 slug: open-weight-llms-lag-closed-frontier
-type: note
+type: benchmark
 draft: false
 takeaways:
   - "**Open weights trail the closed frontier by about six months, and have since mid-2024.** Today's best open-weight model, Kimi K3.1 Pro (ECI 161.2), matches where the closed frontier was 6.8 months ago (90% interval 5.3–8.4)."
