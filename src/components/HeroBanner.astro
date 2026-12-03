@@ -3,8 +3,9 @@
 // The pattern is derived from the post's slug, so each post gets its own.
 export interface Props {
   seed: string;
+  className?: string;
 }
-const { seed } = Astro.props;
+const { seed, className = "lw-banner" } = Astro.props;
 
 function rng(s: string) {
   let h = 1779033703 ^ s.length;
@@ -39,7 +40,7 @@ for (let r = 0; r < rows; r++) {
 ---
 
 <svg
-  class="lw-banner"
+  class={`weight-grid ${className}`}
   viewBox={`0 0 ${W} ${H}`}
   preserveAspectRatio="none"
   role="img"
@@ -53,9 +54,18 @@ for (let r = 0; r < rows; r++) {
         width={(cw * 0.64).toFixed(1)}
         height={(rh * 0.56).toFixed(1)}
         rx="2"
-        fill={c.hot ? "#FF6B01" : "#006CAC"}
+        class={c.hot ? "hot" : "cell"}
         fill-opacity={c.o.toFixed(2)}
       />
     ))
   }
 </svg>
+
+<style>
+  .weight-grid .cell {
+    fill: rgb(var(--color-text-base));
+  }
+  .weight-grid .hot {
+    fill: rgb(var(--color-accent));
+  }
+</style>

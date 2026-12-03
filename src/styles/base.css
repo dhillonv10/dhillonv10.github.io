@@ -5,20 +5,24 @@
 @layer base {
   :root,
   html[data-theme="light"] {
-    --color-fill: 252, 250, 245;
-    --color-text-base: 38, 36, 33;
-    --color-accent: 0, 108, 172;
-    --color-card: 240, 235, 224;
-    --color-card-muted: 214, 206, 190;
-    --color-border: 228, 222, 208;
+    --color-fill: 247, 245, 240; /* paper */
+    --color-text-base: 17, 17, 17; /* ink */
+    --color-accent: 168, 32, 26; /* broadsheet red */
+    --color-card: 239, 236, 228; /* paper, one shade down */
+    --color-card-muted: 213, 208, 197;
+    --color-border: 213, 208, 197; /* light rules */
+    --color-muted: 85, 82, 77; /* secondary text */
+    --color-outer: 228, 224, 213; /* desk behind the sheet */
   }
   html[data-theme="dark"] {
-    --color-fill: 26, 25, 24;
-    --color-text-base: 220, 216, 207;
-    --color-accent: 255, 107, 1;
-    --color-card: 44, 42, 39;
-    --color-card-muted: 78, 73, 66;
-    --color-border: 58, 55, 50;
+    --color-fill: 27, 26, 24;
+    --color-text-base: 236, 232, 223;
+    --color-accent: 226, 92, 82;
+    --color-card: 37, 36, 33;
+    --color-card-muted: 72, 69, 63;
+    --color-border: 60, 58, 53;
+    --color-muted: 166, 160, 150;
+    --color-outer: 15, 14, 13;
   }
   #sun-svg,
   html[data-theme="dark"] #moon-svg {
@@ -29,11 +33,27 @@
     display: block;
   }
   body {
-    @apply flex min-h-[100svh] flex-col bg-skin-fill font-mono text-skin-base 
+    @apply flex min-h-[100svh] flex-col font-mono text-skin-base 
     selection:bg-skin-accent selection:bg-opacity-70 selection:text-skin-inverted;
+    background: rgb(var(--color-outer));
   }
-  section,
-  footer {
+  /* the newspaper sheet every page sits on */
+  .sheet {
+    @apply flex w-full flex-1 flex-col bg-skin-fill;
+    max-width: 1240px;
+    margin: 22px auto;
+    border: 1px solid rgb(var(--color-text-base));
+    box-shadow:
+      0 22px 55px rgba(17, 17, 17, 0.09),
+      0 1px 3px rgba(17, 17, 17, 0.14);
+  }
+  @media (max-width: 1272px) {
+    .sheet {
+      margin: 0;
+      border-width: 0 0 1px;
+    }
+  }
+  section {
     @apply mx-auto max-w-3xl px-4;
   }
   a {

@@ -4,6 +4,7 @@ author: Vik Dhillon
 pubDatetime: 2026-11-27T09:00:00-08:00
 slug: graft-5-library-of-compiled-programs
 type: feature
+cover: /figures/g5_F8_silence.webp
 draft: false
 takeaways:
   - "**Eighteen compiled programs now live in one model.** All 18 pass on dev and 17 of 18 on a test split scored once (mean 0.964), and the model's behaviour elsewhere is unchanged under the side-effect rule, with a maximum KL of 0.0015 on the probes. The library stopped at 18 of a planned 32 because programs that work on the same words interfere with each other, not because the model ran out of room."

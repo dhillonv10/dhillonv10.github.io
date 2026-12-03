@@ -618,3 +618,150 @@ html[data-toc="open"] .lw-toc-show {
   padding: 0.1em 0.3em;
   border-radius: 3px;
 }
+
+/* ======================================================================
+   Broadsheet theme: square corners, ink rules, red accent, mono labels.
+   Overrides the rules above so the post page matches the front page.
+   ====================================================================== */
+.lw-crumb {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(var(--color-accent));
+  text-decoration: none;
+  margin-bottom: -0.4rem !important;
+}
+.lw-crumb:hover {
+  text-decoration: underline;
+}
+.lw-post-title {
+  letter-spacing: -0.015em;
+}
+.lw-subtitle {
+  color: rgb(var(--color-muted));
+  opacity: 1;
+}
+.lw-byline {
+  border-top-color: rgb(var(--color-text-base));
+  border-bottom-color: rgb(var(--color-text-base));
+}
+.lw-byline .k {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  color: rgb(var(--color-muted));
+  opacity: 1;
+}
+.lw-banner {
+  border-radius: 0;
+  border-color: rgb(var(--color-text-base));
+  background: rgb(var(--color-card));
+}
+
+/* key takeaways */
+.lw-takeaways {
+  border-radius: 0;
+  border: 1px solid rgb(var(--color-text-base));
+  background: rgb(var(--color-card));
+}
+.lw-takeaways h2 {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.lw-takeaways li::before {
+  border-radius: 0;
+  width: 7px;
+  height: 7px;
+}
+
+/* figures: a plate with an ink frame, caption in mono */
+.lw-figure img {
+  border-radius: 0;
+  border: 1px solid rgb(var(--color-text-base));
+  background: rgb(var(--color-card));
+  padding: 14px;
+  box-sizing: border-box;
+  mix-blend-mode: multiply;
+}
+html[data-theme="dark"] .lw-figure img {
+  mix-blend-mode: normal;
+}
+.lw-caption {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgb(var(--color-muted));
+  opacity: 1;
+}
+.lw-lightbox img {
+  border-radius: 0;
+}
+
+/* body details */
+.lw-post-body blockquote {
+  border-radius: 0;
+  border-left-color: rgb(var(--color-accent));
+}
+.lw-post-body pre,
+.lw-post-body code,
+.lw-takeaways code {
+  border-radius: 0;
+}
+.lw-post-body th {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.85em;
+}
+
+/* previous / next */
+.lw-pager {
+  gap: 1.5rem;
+  margin-top: 2.5rem !important;
+  padding-top: 1rem;
+  border-top: 2px solid rgb(var(--color-text-base));
+}
+.lw-pager a {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.lw-pager a:hover {
+  background: none;
+  transform: none;
+}
+.lw-pager a:hover .ttl {
+  color: rgb(var(--color-accent));
+}
+.lw-pager .dir {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgb(var(--color-muted));
+  opacity: 1;
+}
+.lw-pager .ttl {
+  font-weight: 700;
+}
+
+/* contents card and its tabs keep their behaviour, with square corners */
+.lw-sidebar {
+  border-radius: 0;
+  border-color: rgb(var(--color-text-base));
+  box-shadow: 4px 4px 0 rgba(var(--color-text-base), 0.12);
+}
+.lw-toc-btn,
+.lw-toc-show {
+  border-radius: 0;
+}
+.lw-toc-show {
+  border: 1px solid rgb(var(--color-text-base));
+  border-left: 0;
+}
+.lw-toc a::before {
+  border-radius: 0;
+}
+.lw-top {
+  border-radius: 0;
+  border: 1px solid rgb(var(--color-text-base));
+}

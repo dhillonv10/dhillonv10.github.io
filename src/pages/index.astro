@@ -3,159 +3,408 @@ import getPosts from "@utils/getPosts";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import LinkButton from "@components/LinkButton.astro";
-import Hr from "@components/Hr.astro";
-import Card from "@components/Card";
+import HeroBanner from "@components/HeroBanner.astro";
 import getSortedPosts from "@utils/getSortedPosts";
 import postKind from "@utils/postKind";
-import { SECTIONS, SECTION_ORDER } from "@config";
+import readingTime from "@utils/readingTime";
+import { SECTIONS, SECTION_ORDER, SERIES } from "@config";
 
-const posts = await getPosts();
+const sortedPosts = getSortedPosts(await getPosts());
 
-const sortedPosts = getSortedPosts(posts);
-// One list per section, newest first. Brief Notes is always shown and capped at 4;
-// the other sections appear only once they have a post.
-const sections = SECTION_ORDER.map(key => ({
+// The newest Machina ex Machina post leads the page; it is not repeated below.
+const lead = sortedPosts.find(p => postKind(p) === "feature");
+const groups = SECTION_ORDER.map(key => ({
   key,
   ...SECTIONS[key],
-  posts: sortedPosts.filter(post => postKind(post) === key),
-})).filter(s => s.key === "note" || s.posts.length > 0);
+  posts: sortedPosts.filter(p => postKind(p) === key && p !== lead),
+})).filter(g => g.posts.length > 0);
+const latest = sortedPosts.slice(0, 4);
+
+const longDate = (d: Date) =>
+  new Date(d)
+    .toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+      timeZone: "UTC",
+    })
+    .toUpperCase();
+const shortDate = (d: Date) =>
+  new Date(d)
+    .toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+      timeZone: "UTC",
+    })
+    .toUpperCase();
 ---
 
 <Layout>
   <Header />
-  <main id="main-content">
-    <section id="hero">
-      <h1>
-        <svg
-          class="lucide lucide-bug-play bug-icon"
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path
-            d="M10 19.655A6 6 0 0 1 6 14v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 3.97"
-          ></path>
-          <path
-            d="M14 15.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z"
-          ></path>
-          <path d="M14.12 3.88 16 2"></path>
-          <path d="M21 5a4 4 0 0 1-3.55 3.97"></path>
-          <path d="M3 21a4 4 0 0 1 3.81-4"></path>
-          <path d="M3 5a4 4 0 0 0 3.55 3.97"></path>
-          <path d="M6 13H2"></path>
-          <path d="m8 2 1.88 1.88"></path>
-          <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"></path>
-        </svg>OpsBug
-      </h1>
-      <a
-        target="_blank"
-        href="/rss.xml"
-        class="rss-link"
-        aria-label="rss feed"
-        title="RSS Feed"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="rss-icon"
-          ><path
-            d="M19 20.001C19 11.729 12.271 5 4 5v2c7.168 0 13 5.832 13 13.001h2z"
-          ></path><path
-            d="M12 20.001h2C14 14.486 9.514 10 4 10v2c4.411 0 8 3.589 8 8.001z"
-          ></path><circle cx="6" cy="18" r="2"></circle>
-        </svg>
-        <span class="sr-only">RSS Feed</span>
-      </a>
+  <div class="front">
+    <aside class="rail">
+      <div class="rail-top">
+        <div class="lab">
+          <span>01 // Section Directory</span><span>Filter</span>
+        </div>
+        <button class="cat on" data-cat="all">
+          <b>All Sections</b>
+          <span>Everything, newest first</span>
+        </button>
+        {
+          SECTION_ORDER.map(key => (
+            <button class="cat" data-cat={key}>
+              <b>{SECTIONS[key].title}</b>
+              <span>{SECTIONS[key].blurb}</span>
+            </button>
+          ))
+        }
+      </div>
 
-      <p>Notes from a physician-scientist with too many tabs open.</p>
-    </section>
+      <div class="rail-more">
+        <div class="lab"><span>02 // Standing Columns</span></div>
+        {
+          SERIES.map(s => (
+            <div class="series">
+              <div class="series-head">
+                <span>Series // {SECTIONS[s.key].title}</span>
+                <span>{s.label}</span>
+              </div>
+              <p>{s.blurb}</p>
+              <button class="series-link" data-cat={s.key}>
+                Filter to series &rarr;
+              </button>
+            </div>
+          ))
+        }
 
-    <Hr />
+        <div class="wire-head">Latest // Recent posts</div>
+        <ul class="wire">
+          {
+            latest.map(p => (
+              <li>
+                <a href={`/posts/${p.slug}/`}>
+                  <span>{p.data.title}</span>
+                  <i>{shortDate(p.data.pubDatetime)}</i>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="rss" href="/rss.xml">RSS feed &rarr;</a>
+      </div>
+    </aside>
 
-    {
-      sections.map((s, i) => (
-        <>
-          <section class="home-section" id={`section-${s.key}`}>
-            <h2>{s.title}</h2>
-            {s.blurb && <p class="section-blurb">{s.blurb}</p>}
-            <ul>
-              {(s.key === "note" ? s.posts.slice(0, 4) : s.posts).map(
-                ({ data, slug }) => (
-                  <Card
-                    href={`/posts/${slug}/`}
-                    frontmatter={data}
-                    secHeading={false}
-                  />
-                )
-              )}
-            </ul>
-          </section>
-          {i < sections.length - 1 && <Hr />}
-        </>
-      ))
-    }
+    <main id="main-content" class="stream">
+      {
+        lead && (
+          <a class="lead" id="lead" href={`/posts/${lead.slug}/`}>
+            <div class="lead-top">
+              <span class="kicker">
+                Lead feature &bull; {SECTIONS.feature.title}
+              </span>
+              <span class="lead-meta">
+                {longDate(lead.data.pubDatetime)} &bull;{" "}
+                {readingTime(lead.body)} min read
+              </span>
+            </div>
+            <div class="lead-grid">
+              <div>
+                <h2>
+                  <span class="ul">{lead.data.title}</span>
+                </h2>
+                <p>{lead.data.description}</p>
+              </div>
+              <div class="plate">
+                <div class="plate-head">
+                  <span>Fig // from the post</span>
+                  <span>Plate I</span>
+                </div>
+                {lead.data.cover ? (
+                  <img src={lead.data.cover} alt="" loading="eager" />
+                ) : (
+                  <HeroBanner seed={lead.slug} className="plate-grid" />
+                )}
+              </div>
+            </div>
+          </a>
+        )
+      }
 
-    <div class="all-posts-btn-wrapper">
-      <LinkButton href="/posts/">
-        All Posts
-        <svg xmlns="http://www.w3.org/2000/svg"
-          ><path
-            d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z"
-          ></path>
-        </svg>
-      </LinkButton>
-    </div>
-  </main>
-
+      {
+        groups.map(g => (
+          <div class="group" id={`section-${g.key}`} data-group={g.key}>
+            <div class="group-head">
+              <h3>{g.title}</h3>
+              <span>{g.tag}</span>
+            </div>
+            {g.posts.map(p => (
+              <a class="row" href={`/posts/${p.slug}/`}>
+                <div class="row-meta">
+                  {longDate(p.data.pubDatetime)} &bull; {readingTime(p.body)}M
+                </div>
+                <div>
+                  <h4>
+                    <span class="ul">{p.data.title}</span>
+                  </h4>
+                  <p>{p.data.description}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        ))
+      }
+    </main>
+  </div>
   <Footer />
 </Layout>
 
+<script is:inline>
+  (() => {
+    const pick = cat => {
+      const lead = document.getElementById("lead");
+      if (lead) lead.hidden = !(cat === "all" || cat === "feature");
+      document
+        .querySelectorAll(".group")
+        .forEach(g => (g.hidden = cat !== "all" && g.dataset.group !== cat));
+      document
+        .querySelectorAll(".cat")
+        .forEach(b => b.classList.toggle("on", b.dataset.cat === cat));
+    };
+    document
+      .querySelectorAll("[data-cat]")
+      .forEach(b => b.addEventListener("click", () => pick(b.dataset.cat)));
+  })();
+</script>
+
 <style>
-  /* ===== Hero Section ===== */
-  #hero {
-    @apply pb-3 pt-4;
+  .front {
+    @apply flex flex-1;
   }
-  #hero h1 {
-    @apply mb-1 mt-2 inline-block text-3xl font-bold sm:mb-0 sm:mt-4 sm:text-5xl;
+  .rail {
+    width: 28%;
+    flex: none;
+    padding: 20px;
+    background: rgba(var(--color-card), 0.65);
+    border-right: 1px solid rgb(var(--color-text-base));
   }
-  #hero h1 .bug-icon {
-    width: 0.85em;
-    height: 0.85em;
-    margin-right: 0.2em;
-    margin-bottom: 0.08em;
-    vertical-align: middle;
-    fill: none;
-    stroke: currentColor;
+  .lab {
+    @apply mb-3 flex justify-between font-mono text-[10px] font-bold uppercase tracking-widest;
+    color: rgb(var(--color-muted));
   }
-  #hero .rss-link {
-    @apply mb-0;
+  .rail-top {
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid rgb(var(--color-text-base));
   }
-  #hero .rss-icon {
-    @apply mb-2 h-6 w-6 scale-110 fill-skin-accent sm:mb-3 sm:scale-125;
+  .cat {
+    @apply mb-1 block w-full text-left;
+    padding: 8px 12px;
   }
-  #hero p {
-    @apply mb-1 mt-1;
+  .cat:hover {
+    background: rgba(var(--color-text-base), 0.07);
+  }
+  .cat b {
+    @apply block font-mono text-xs font-bold;
+  }
+  .cat span {
+    @apply mt-0.5 block text-[11px];
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: rgb(var(--color-muted));
+  }
+  .cat.on {
+    background: rgb(var(--color-text-base));
+    color: rgb(var(--color-fill));
+  }
+  .cat.on span {
+    color: rgba(var(--color-fill), 0.75);
+  }
+  .series {
+    @apply mb-4;
+    padding: 14px;
+    border: 1px solid rgb(var(--color-text-base));
+    background: rgb(var(--color-fill));
+  }
+  .series-head {
+    @apply mb-1 flex justify-between font-mono text-[10px] font-bold uppercase;
+    color: rgb(var(--color-accent));
+  }
+  .series p {
+    @apply mb-2;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .series-link {
+    @apply font-mono text-[10px] font-bold underline hover:text-skin-accent;
+  }
+  .wire-head {
+    @apply mt-6 font-mono text-[10px] font-bold uppercase tracking-wider;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgb(var(--color-text-base));
+  }
+  .wire a {
+    @apply flex justify-between gap-2 py-2 font-mono text-[11px] leading-snug;
+    border-bottom: 1px solid rgb(var(--color-border));
+  }
+  .wire a:hover span {
+    @apply text-skin-accent;
+  }
+  .wire i {
+    @apply flex-none text-[10px] not-italic;
+    color: rgb(var(--color-muted));
+  }
+  .rss {
+    @apply mt-5 inline-block font-mono text-[10px] font-bold uppercase tracking-wider hover:text-skin-accent;
   }
 
-  /* ===== Post sections ===== */
-  .home-section {
-    @apply pb-3 pt-8;
+  .stream {
+    @apply min-w-0 flex-1;
+    padding: 26px 32px 30px;
   }
-  .home-section :global(ul > li:first-child) {
-    margin-top: 0.9rem;
+  .lead {
+    @apply block;
+    padding-bottom: 26px;
+    margin-bottom: 26px;
+    border-bottom: 2px solid rgb(var(--color-text-base));
   }
-  .home-section h2 {
-    @apply text-2xl font-semibold tracking-wide;
+  .lead-top {
+    @apply mb-3 flex flex-wrap justify-between gap-2 font-mono text-[11px];
+    color: rgb(var(--color-muted));
   }
-  .section-blurb {
-    @apply mt-1 text-sm italic opacity-70;
+  .kicker {
+    @apply px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider;
+    background: rgb(var(--color-accent));
+    color: #fff;
   }
-  .all-posts-btn-wrapper {
-    @apply my-8 text-center;
+  .lead-grid {
+    @apply grid items-center gap-6;
+    grid-template-columns: 7fr 5fr;
+  }
+  .lead h2 {
+    @apply mb-3;
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  .lead p {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(var(--color-text-base), 0.82);
+  }
+  .plate {
+    padding: 12px;
+    border: 1px solid rgb(var(--color-text-base));
+    background: rgb(var(--color-card));
+  }
+  .plate-head {
+    @apply mb-2 flex justify-between pb-1 font-mono text-[9px] uppercase;
+    color: rgb(var(--color-muted));
+    border-bottom: 1px solid rgb(var(--color-border));
+  }
+  .plate img {
+    @apply block h-auto w-full;
+    mix-blend-mode: multiply;
+  }
+  :global(html[data-theme="dark"]) .plate img {
+    mix-blend-mode: normal;
+  }
+  .plate :global(.plate-grid) {
+    @apply block w-full;
+    height: 170px;
+  }
+  .ul {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px
+      no-repeat;
+    transition:
+      background-size 0.22s,
+      color 0.18s;
+  }
+  a:hover .ul {
+    background-size: 100% 1.5px;
+    color: rgb(var(--color-accent));
+  }
+  .group {
+    margin-bottom: 30px;
+  }
+  .group-head {
+    @apply mb-0.5 flex items-baseline justify-between gap-3;
+    padding-bottom: 6px;
+    border-bottom: 2px solid rgb(var(--color-text-base));
+  }
+  .group-head h3 {
+    @apply font-mono text-xs font-bold uppercase tracking-wider;
+  }
+  .group-head span {
+    @apply text-right font-mono text-[11px] uppercase;
+    color: rgb(var(--color-muted));
+  }
+  .row {
+    @apply grid items-baseline gap-4;
+    grid-template-columns: 25% 1fr;
+    padding: 15px 0;
+    border-bottom: 1px solid rgb(var(--color-border));
+  }
+  .row-meta {
+    @apply font-mono text-[11px];
+    color: rgb(var(--color-muted));
+  }
+  .row h4 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .row p {
+    @apply mt-1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgb(var(--color-muted));
+  }
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 900px) {
+    .front {
+      @apply flex-col;
+    }
+    .rail {
+      width: 100%;
+      border-right: 0;
+      border-bottom: 1px solid rgb(var(--color-text-base));
+      padding: 14px 16px;
+    }
+    .rail-top {
+      @apply m-0 flex gap-1.5 overflow-x-auto border-0 p-0;
+    }
+    .rail-top .lab,
+    .cat span,
+    .rail-more {
+      display: none;
+    }
+    .cat {
+      @apply mb-0 w-auto flex-none whitespace-nowrap;
+      padding: 6px 10px;
+      border: 1px solid rgb(var(--color-text-base));
+    }
+    .stream {
+      padding: 18px 16px;
+    }
+    .lead-grid {
+      grid-template-columns: 1fr;
+    }
+    .lead h2 {
+      font-size: 28px;
+    }
+    .row {
+      grid-template-columns: 1fr;
+      gap: 3px;
+    }
   }
 </style>

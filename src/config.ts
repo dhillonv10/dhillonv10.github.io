@@ -27,21 +27,40 @@ export const GISCUS = {
 export const SECTIONS = {
   feature: {
     title: "Machina ex Machina",
-    blurb: "GRAFTs and weight-space programming",
+    blurb: "GRAFTs & weight-space programming",
+    tag: "GRAFTs & weight-space programming",
   },
   plato: {
     title: "Plato's Keyring",
-    blurb: "Follow-ups to Hazy Research's Plato's Key",
+    blurb: "Follow-ups to Plato's Key",
+    tag: "Follow-ups to Plato's Key",
   },
   benchmark: {
     title: "Proving Ground",
-    blurb: "Benchmarks, and where a model can be trusted",
+    blurb: "Benchmarks & where to trust a model",
+    tag: "Benchmarks & trust",
   },
   note: {
     title: "Brief Notes",
-    blurb: "",
+    blurb: "Short write-ups & dispatches",
+    tag: "Short write-ups",
   },
 } as const;
+// Series boxes in the home page's left rail (sections with a standing column).
+export const SERIES = [
+  {
+    key: "feature",
+    label: "GRAFT",
+    blurb:
+      "Agents writing, compiling and linking programs directly into a language model's weights.",
+  },
+  {
+    key: "plato",
+    label: "PLATO",
+    blurb:
+      "What the shared key space between LLMs holds, and what travels through it.",
+  },
+] as const;
 export const SECTION_ORDER = ["feature", "plato", "benchmark", "note"] as const;
 
 export const LOCALE = {

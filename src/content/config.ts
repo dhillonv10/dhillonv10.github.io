@@ -16,6 +16,8 @@ const blog = defineCollection({
       // Proving Ground, "note" = Brief Notes (the default).
       type: z.enum(["feature", "plato", "benchmark", "note"]).optional(),
       featured: z.boolean().optional(), // older spelling of `type: feature`
+      // optional image shown beside the post when it is the home page's lead feature
+      cover: z.string().optional(),
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default([]),
       ogImage: image()

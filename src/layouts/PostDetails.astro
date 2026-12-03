@@ -12,7 +12,7 @@ import HeroBanner from "@components/HeroBanner.astro";
 import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "@utils/slugify";
 import ShareLinks from "@components/ShareLinks.astro";
-import { SITE } from "@config";
+import { SITE, SECTIONS } from "@config";
 import "@styles/lw.css";
 
 export interface Props {
@@ -100,6 +100,9 @@ const layoutProps = {
 
     <main id="main-content" class="lw-post">
       <span id="top"></span>
+      <a class="lw-crumb" href={`/#section-${postKind(post)}`}
+        >&larr; {SECTIONS[postKind(post)].title}</a
+      >
       <h1 transition:name={slugifyStr(title)} class="lw-post-title">{title}</h1>
       {subtitle && <p class="lw-subtitle">{subtitle}</p>}
       {post && postKind(post) === "feature" && <HeroBanner seed={post.slug} />}
