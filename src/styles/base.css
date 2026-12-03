@@ -53,6 +53,29 @@
       border-width: 0 0 1px;
     }
   }
+  /* post pages: same top bar in the same spot, but no frame around the page */
+  body:has(.sheet.bare) {
+    background: rgb(var(--color-fill));
+  }
+  .sheet.bare {
+    max-width: none;
+    margin: 22px 0 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .sheet.bare > .masthead,
+  .sheet.bare > .site-foot {
+    width: 100%;
+    max-width: 1240px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  @media (max-width: 1272px) {
+    .sheet.bare {
+      margin: 0;
+    }
+  }
   section {
     @apply mx-auto max-w-3xl px-4;
   }

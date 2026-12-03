@@ -141,7 +141,8 @@ const shortDate = (d: Date) =>
             {g.posts.map(p => (
               <a class="row" href={`/posts/${p.slug}/`}>
                 <div class="row-meta">
-                  {longDate(p.data.pubDatetime)} &bull; {readingTime(p.body)}M
+                  {longDate(p.data.pubDatetime)} &bull; {readingTime(p.body)}{" "}
+                  min
                 </div>
                 <div>
                   <h4>
