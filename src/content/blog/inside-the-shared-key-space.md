@@ -7,8 +7,8 @@ type: plato
 draft: false
 takeaways:
   - "**The shared space holds essentially the whole key.** A model's own key, cut down to its shared part, works as well as the full key (98.9% of the untouched swap), so the gap between models is map error, not private information. Fine-tuned and instruct models join with one map, and most simply use their parent's coordinates."
-  - "**Probes, steering vectors and a model's inferred thoughts all travel through it, and a handover saves compute.** A probe reaches 86% of a model's own, a steering vector 93%, and an inferred two-hop entity 76%. A 1.5B model can do the first half of a 14B model's work at about half the compute for a 2 to 3 point loss. Finding the space with no paired facts reached 79%, just short of my 80% bar."
-description: "Ten tests of the space nine LLMs share: what it holds, whether fine-tunes live in it, and what travels through it."
+  - "**Probes, steering vectors and a model's inferred thoughts all travel through it, and a handover saves compute.** A probe reaches 86% of a model's own, a steering vector 93%, and an inferred two-hop entity 76%. A 1.5B model can do the first half of a 14B model's work at about half the compute for a 2 to 3 point loss."
+description: "Exploring what travels through the shared space between nine LLMs."
 ---
 
 ![Every result in this post as a share of its own reference](/figures/kp2_fig00_overview.webp)
@@ -16,17 +16,15 @@ _Ten questions about the space that nine LLMs share, each scored against its own
 
 ## What was left open
 
-[Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (Cheng, Liu, Yau, Ré) showed that the “key” one LLM builds for a fact, the hidden state at the last token of the subject, can be rotated into another LLM, which then retrieves the right answer. My [first post](/posts/nine-llms-one-key-space/) took their open question about a universal space and answered it for nine models: one shared space with one map per model does the work of all 36 pairwise maps, and a new model joins with a single map.
+[Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (Cheng, Liu, Yau, Ré) showed that the “key” one LLM builds for a fact, the hidden state at the last token of the subject, can be rotated into another LLM, which then retrieves the right answer. My [first post](/posts/nine-llms-one-key-space/) took their open question about a universal space and answered it for nine models: One shared space with one map per model does the work of all 36 pairwise maps, and a new model joins with a single map.
 
-That left more questions than it closed. From Plato's Key, the authors list as future work post-trained models, multi-hop reasoning, larger models and other modalities, and as applications they point to porting knowledge between models without retraining, reusing hidden states to make inference cheaper, and models communicating in latent space. From my own post, three things were unresolved:
+From Plato's Key, the authors list as future work post-trained models, multi-hop reasoning, larger models and other modalities, and as applications they point to porting knowledge between models without retraining, reusing hidden states to make inference cheaper, and models communicating in latent space. From my own post, three things were unresolved:
 
 - **What is in the space?** Transfer through the shared space reached 41%, against 48% for a model swapping its own key back in. Is the missing part information each model keeps privately, or just an imperfect map?
 - **Can it be found without paired facts?** My unpaired version reached 44.5% of the paired one, well short of the 80% I had set.
 - **Is it useful for anything beyond swapping one fact?**
 
 ## The plan
-
-Two scripts, both run on an M4 MacBook: one with ten experiments over the nine base models plus ten post-trained relatives (24.8 hours), and one that builds a router on top of the space (8.7 hours). Each question below maps to one of the open items above:
 
 | Open item                            | Question in this post                                                 |
 | ------------------------------------ | --------------------------------------------------------------------- |
@@ -39,15 +37,13 @@ Two scripts, both run on an M4 MacBook: one with ten experiments over the nine b
 | Cheaper inference                    | 10. Can a small model hand its hidden states to the right big one?    |
 | (a check I expected to work)         | 9. Does distance from the consensus reveal what a model doesn't know? |
 
-Larger models and other modalities are not addressed here.
-
-**The short version.** The shared space holds essentially all of a key: a model's key reduced to its shared part works as well as the full key, so the gap between models is map error, not private information. Fine-tunes live in their parent's coordinates. A joint unpaired fit recovers the space at 79% strength. Probes, steering vectors, inferred entities and facts read in context all travel through it. And a 1.5B model can do the first half of a 14B model's work, at half the compute, for a 2–3 point loss.
+**The short version.** The shared space holds essentially all of a key: A model's key reduced to its shared part works as well as the full key, so the gap between models is map error, not private information. Fine-tunes live in their parent's coordinates. A joint unpaired fit recovers the space at 79% strength. Probes, steering vectors, inferred entities and facts read in context all travel through it. And a 1.5B model can do the first half of a 14B model's work, at half the compute, for a 2–3 point loss.
 
 ## Setup, shared by everything below
 
 - **Models.** Nine base models: Qwen2.5 1.5B, 7B and 14B, Mistral-7B, Falcon3-7B, Granite-3.1-8B, DeepSeek-7B, Llama-3.1-8B, Gemma-2-9B. Ten relatives: Qwen2.5-7B-Instruct, 14B-Instruct, Math-7B, Coder-7B, Mistral-7B-Instruct, Falcon3-7B-Instruct, Granite-3.1-8B-Instruct, DeepSeek-7B-Chat, Llama-3.1-8B-Instruct, Gemma-2-9B-IT.
 - **Facts.** 21,919 CounterFact facts, split by subject into train, validation and test. Every number below is on test facts.
-- **Keys and the hub.** As in the first post: the hidden state at the last subject token, one early-middle layer per model; a 1,536-dimensional shared space fitted by generalised Procrustes on training facts.
+- **Keys and the hub.** As in the first post: The hidden state at the last subject token, one early-middle layer per model; a 1,536-dimensional shared space fitted by generalised Procrustes on training facts.
 - **Swap success.** A key that is not the recipient's own is written into the recipient's prompt for a different fact of the same relation; success means the recipient now gives the answer the key belongs to.
 - **Pre-registration.** For six of the questions I fixed a pass/fail criterion before running. Four passed, one failed narrowly, and one passed in a way that turned out to mean nothing; all are reported.
 
@@ -57,13 +53,13 @@ Larger models and other modalities are not addressed here.
 
 ### 1. Does the shared space hold the whole key?
 
-**Answer: yes. A model's own key, reduced to its shared part, works as well as the full key.**
+**Answer: Yes. A model's own key, reduced to its shared part, works as well as the full key.**
 
 ![The hub holds the whole key](/figures/kp2_fig01_shared_vs_private.webp)
 
 **What we did.** Took each model's own key for a fact, threw away everything outside the shared space, and swapped what was left back into the same model. If keys carried model-private information that matters, this should hurt.
 
-**How.** For each of the nine models, about 1,000 swaps on test facts it knows. The projection uses the model's own map into the hub. Controls: the untouched key, smaller slices of the hub (its first 1,024, 256 and 64 dimensions), a random subspace of the same size, only the part _outside_ the hub, and the model's average key.
+**How.** For each of the nine models, about 1,000 swaps on test facts it knows. The projection uses the model's own map into the hub. Controls: The untouched key, smaller slices of the hub (its first 1,024, 256 and 64 dimensions), a random subspace of the same size, only the part _outside_ the hub, and the model's average key.
 
 **What we found.**
 
@@ -75,17 +71,15 @@ Larger models and other modalities are not addressed here.
 
 **Conclusion.** At this layer, the part of a key that does the work is shared. What separates models is the translation, not private content, so better maps, not more dimensions, would close the gap.
 
----
-
 ## Auxiliary results
 
 ### 2. Do fine-tuned and instruct models live in the same space?
 
-**Answer: yes. Each joins with one map, and most still use their parent's coordinates outright.**
+**Answer: Yes. Each joins with one map, and most still use their parent's coordinates outright.**
 
 ![Ten fine-tunes join the hub with one map](/figures/kp2_fig06_post_trained.webp)
 
-**What we did.** Attached each of the ten relatives to the existing base-model space with one map, without refitting the space, and swapped keys in both directions with all nine base models. Then asked two further questions: does a relative's key work in its parent with no map at all, and is each relative closest to its own parent?
+**What we did.** Attached each of the ten relatives to the existing base-model space with one map, without refitting the space, and swapped keys in both directions with all nine base models. Then asked two further questions: Does a relative's key work in its parent with no map at all, and is each relative closest to its own parent?
 
 **How.** 180 model pairs, 300 swaps each; relatives use their parent's key layer. The pre-set criterion was that the hub keep at least 95% of pairwise accuracy. Lineage was measured by linear CKA between keys on held-out facts.
 
@@ -102,7 +96,7 @@ Larger models and other modalities are not addressed here.
 
 ### 3. Can the space be found without paired facts?
 
-**Answer: mostly. A joint fit reaches 79% of the paired space, up from 47%, just short of the 80% bar.**
+**Answer: Mostly. A joint fit reaches 79% of the paired space, up from 47%, just short of the 80% bar.**
 
 ![No paired facts: from 47% to 79%](/figures/kp2_fig07_unpaired.webp)
 
@@ -111,7 +105,7 @@ Larger models and other modalities are not addressed here.
 **How.**
 
 - _Unpaired_ means every model's keys come from the same pool of training facts, but the fit never sees which key belongs to which fact.
-- Variants: the tree from the first post; joint refinement, in which each model is re-fitted against optimal-transport matches to all other models at once; mutual nearest neighbours under CSLS; and joint refinement with twice the samples.
+- Variants: The tree from the first post; joint refinement, in which each model is re-fitted against optimal-transport matches to all other models at once; mutual nearest neighbours under CSLS; and joint refinement with twice the samples.
 - The choice used only an unsupervised score (how close the models' point clouds sit in the hub, relative to two samples of one model). The chosen variant was then swap-tested on all 72 ordered pairs, 300 swaps each, against the paired space.
 
 **What we found.**
@@ -125,13 +119,13 @@ Larger models and other modalities are not addressed here.
 
 ### 4. Does a probe trained in one model work in the others?
 
-**Answer: yes, at 86% of each model's own probe, including for a model that played no part in building the space.**
+**Answer: Yes, at 86% of each model's own probe, including for a model that played no part in building the space.**
 
 ![One probe, any model](/figures/kp2_fig04_one_probe.webp)
 
 **What we did.** Trained a linear probe in the shared space to read which answer a key points to, on one model, and applied it unchanged to every other model. Also trained on eight models and tested on a ninth that was left out of the space and attached afterwards with one map.
 
-**How.** Logistic regression over the 40 most common answers; trained on training facts, scored on test facts. Reference: a probe trained on the target model's own keys. Majority class: 10%.
+**How.** Logistic regression over the 40 most common answers; trained on training facts, scored on test facts. Reference: A probe trained on the target model's own keys. Majority class: 10%.
 
 **What we found.**
 
@@ -143,13 +137,13 @@ Larger models and other modalities are not addressed here.
 
 ### 5. Do steering vectors survive translation?
 
-**Answer: yes. A steering vector from another model does 93% of what the recipient's own vector does.**
+**Answer: Yes. A steering vector from another model does 93% of what the recipient's own vector does.**
 
 ![Steering vectors survive the hub](/figures/kp2_fig08_steering.webp)
 
 **What we did.** Built answer-steering vectors in a donor (the average key of facts with answer X, minus the average key for that relation), carried them through the hub, added them to the recipient's own key, and checked whether the recipient switched to X.
 
-**How.** 300 trials per recipient on facts it knows; the steering strength chosen per recipient on validation facts from 1, 2 or 4. Controls: no steering, a random direction of the same length, and a shuffled map.
+**How.** 300 trials per recipient on facts it knows; the steering strength chosen per recipient on validation facts from 1, 2 or 4. Controls: No steering, a random direction of the same length, and a shuffled map.
 
 **What we found.**
 
@@ -161,7 +155,7 @@ Larger models and other modalities are not addressed here.
 
 ### 6. Does pooling several models' keys help a model with a fact it gets wrong?
 
-**Answer: a little. The average key of every model that knows the fact beats any single donor, 27% to 23%.**
+**Answer: A little. The average key of every model that knows the fact beats any single donor, 27% to 23%.**
 
 ![The crowd's key](/figures/kp2_fig03_consensus_donor.webp)
 
@@ -180,7 +174,7 @@ Larger models and other modalities are not addressed here.
 
 ### 7. Does the space carry entities a model only infers?
 
-**Answer: yes. In two-hop prompts, the inferred middle entity crosses models at 76% of the within-model rate.**
+**Answer: Yes. In two-hop prompts, the inferred middle entity crosses models at 76% of the within-model rate.**
 
 ![The latent bridge entity crosses models](/figures/kp2_fig09_multihop.webp)
 
@@ -198,17 +192,17 @@ Larger models and other modalities are not addressed here.
 
 ### 8. Can a fact one model read in context be handed to another?
 
-**Answer: yes, from late layers, 41% of the time against a 72% ceiling. The subject key carries nothing.**
+**Answer: Yes, from late layers, 41% of the time against a 72% ceiling. The subject key carries nothing.**
 
 ![A fact read in context can be handed over](/figures/kp2_fig10_latent_message.webp)
 
-**What we did.** The donor reads a counterfactual (“The mother tongue of X is English. The mother tongue of X is”). Its state is moved into a recipient that sees only the plain prompt. Success: the recipient gives the new answer it never saw.
+**What we did.** The donor reads a counterfactual (“The mother tongue of X is English. The mother tongue of X is”). Its state is moved into a recipient that sees only the plain prompt. Success: The recipient gives the new answer it never saw.
 
 **How.** Two channels. The subject key, through the hub of the post. And the state at the last prompt token, through a second shared space fitted the same way; its layer is chosen per model, by how well that model's own with-context state carries the new answer on validation facts. 300 trials per ordered pair.
 
 **What we found.**
 
-- Last token: within a model 72.4%; through the hub 40.8%; pairwise 42.9%; floor 0%; above the floor in all 72 pairs.
+- Last token: Within a model 72.4%; through the hub 40.8%; pairwise 42.9%; floor 0%; above the floor in all 72 pairs.
 - The same channel without the context gives 0.5% new answers, so the effect comes from what the donor read.
 - The subject key carries none of it: 0.2% within a model, 0.4% through the hub. A fact read in context never reaches the subject's representation.
 - Within a model, the effect appears only at 85–90% depth (right panel).
@@ -217,7 +211,7 @@ Larger models and other modalities are not addressed here.
 
 ### 9. Does distance from the consensus reveal what a model doesn't know?
 
-**Answer: no. How many other models know a fact predicts it almost perfectly; distance from their consensus adds nothing.**
+**Answer: No. How many other models know a fact predicts it almost perfectly; distance from their consensus adds nothing.**
 
 ![What a model knows is mostly what every model knows](/figures/kp2_fig02_consensus_distance.webp)
 
@@ -235,7 +229,7 @@ Larger models and other modalities are not addressed here.
 
 ### 10. Can a small model hand its hidden states to the right big one?
 
-**Answer: the handover works, at half the compute for a 2–3 point loss. Routing on top of it adds little, because predicting which model knows a fact is hard.**
+**Answer: The handover works, at half the compute for a 2–3 point loss. Routing on top of it adds little, because predicting which model knows a fact is hard.**
 
 ![A 1.5B model reads, a 7B/14B sibling finishes](/figures/kp2_fig11_handover.webp)
 
@@ -243,10 +237,10 @@ Larger models and other modalities are not addressed here.
 
 **How.**
 
-- _Handover:_ closed-form maps from the small model's states to the target's (rotation + scale, or least squares) at three depths, chosen on validation facts; then a small learned correction trained through the frozen target (only the correction is trained).
-- _Who knows it:_ predict, from the small model's key, whether each of the 19 models recalls a fact, four ways, including through the hub.
-- _System:_ route each prompt to “small model alone”, a target's full run, or a handover, trading accuracy against compute; compared with a confidence cascade and an oracle.
-- Metric: first-token accuracy on 4,409 test facts. Compute is counted analytically, relative to one full Qwen2.5-14B pass.
+- _Handover:_ Closed-form maps from the small model's states to the target's (rotation + scale, or least squares) at three depths, chosen on validation facts; then a small learned correction trained through the frozen target (only the correction is trained).
+- _Who knows it:_ Predict, from the small model's key, whether each of the 19 models recalls a fact, four ways, including through the hub.
+- _System:_ Route each prompt to “small model alone”, a target's full run, or a handover, trading accuracy against compute; compared with a confidence cascade and an oracle.
+- Metric: First-token accuracy on 4,409 test facts. Compute is counted analytically, relative to one full Qwen2.5-14B pass.
 
 **What we found.**
 
@@ -267,7 +261,7 @@ Larger models and other modalities are not addressed here.
 - **Who knows it, across 19 models.** Routing the text by the best predictor reaches 27.1%, against 25.7% for the best single model (Llama-3.1-8B-Instruct) and 42.1% for an oracle. Nearest neighbours in the hub are the best single predictor.
 - **A new model with zero labels.** What the other models know predicts what a new model knows with AUROC 0.708, better than a probe trained on 2,000 of the new model's own labelled facts (0.670), and close to one trained on all ~15,000 (0.728).
 
-**Conclusion.** The handover is the result: closed-form maps plus a small learned correction let a 1.5B model's partial pass stand in for the first half of a 14B model, at a few points of accuracy. Routing will pay only once “which model knows this” can be predicted much better, and the zero-label result says most of that signal is shared across models, as question 9 also found.
+**Conclusion.** The handover is the result: Closed-form maps plus a small learned correction let a 1.5B model's partial pass stand in for the first half of a 14B model, at a few points of accuracy. Routing will pay only once “which model knows this” can be predicted much better, and the zero-label result says most of that signal is shared across models, as question 9 also found.
 
 ---
 
@@ -276,11 +270,10 @@ Larger models and other modalities are not addressed here.
 - Nine base models up to 14B, one dataset family, one key layer per model, one random seed. Larger models and other modalities are untested.
 - Pairs drawn from the same nine models are not independent, so the confidence intervals are narrower than they should be.
 - The rule that drops oversized keys (more than three times the median norm) was set after seeing DeepSeek's keys in the first post, then applied unchanged everywhere.
-- Steering strengths may be under-tuned: every model picked the largest value tried.
+- Steering strengths may be under-tuned: Every model picked the largest value tried.
 - The latent-message layer is deep enough that the state largely encodes the answer.
 - The unpaired method was developed with diagnostics that use the hidden pairing; the final choice used only the unsupervised score.
 - Routing compute is a count of operations, not a measured speed-up. The implementation still ran the big model's early layers and overwrote them, so a wall-clock saving is not demonstrated. Handover results are first-token accuracy on single-token answers, in one model family.
-- Two of the six pre-set criteria deserve a caveat: question 3 failed by a hair, and question 9's pass was meaningless because the bar was set too low.
 
 ## Related work
 
