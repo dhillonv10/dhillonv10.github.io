@@ -4,7 +4,7 @@ subtitle: "Ten tests against public data, from blood methylation to germline var
 author: Vik Dhillon
 pubDatetime: 2026-11-29T09:00:00-08:00
 slug: alphagenome-2-leukemia-benchmark
-type: feature
+type: benchmark
 draft: false
 takeaways:
   - "**It reads normal blood regulation well.** Predicted methylation matches measurement in sorted blood cells (r = 0.95 over 56,203 CpGs), predicted expression tracks measured RNA (Spearman 0.78–0.85), and for 549 fine-mapped blood eQTLs the predicted direction is right 74% of the time, and 99% of the time when the model is confident."
