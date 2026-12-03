@@ -1,19 +1,18 @@
 ---
-title: "Where can you trust AlphaGenome 2 in leukemia?"
+title: "Benchmarking AlphaGenome 2 in AML"
 subtitle: "Ten tests against public data, from blood methylation to germline variants in myeloid predisposition genes"
 author: Vik Dhillon
 pubDatetime: 2026-11-29T09:00:00-08:00
 slug: alphagenome-2-leukemia-benchmark
-type: benchmark
+type: feature
 draft: false
 takeaways:
   - "**It reads normal blood regulation well.** Predicted methylation matches measurement in sorted blood cells (r = 0.95 over 56,203 CpGs), predicted expression tracks measured RNA (Spearman 0.78–0.85), and for 549 fine-mapped blood eQTLs the predicted direction is right 74% of the time, and 99% of the time when the model is confident."
   - "**It is useful for germline variants in myeloid predisposition genes.** On 49 pathogenic and 427 position-matched benign noncoding variants it reaches AUROC 0.89, ahead of SpliceAI (0.70), Pangolin (0.76) and conservation (0.75), level with CADD (0.88), and it raises CADD to 0.92 when the two are combined."
-  - "**It does not read the leukemic state.** It gets the direction of AML methylation changes right but predicts them far too small, and no clock built on its output, or any published clock, keeps its age signal in AML blasts."
-description: "An independent benchmark of AlphaGenome 2 in blood and leukemia: what the model gets right, where it fails, and what that means for germline variant interpretation in MDS and AML"
+description: "An independent benchmark of AlphaGenome 2, and what that means for germline variant interpretation in MDS and AML"
 ---
 
-AlphaGenome 2 predicts what a stretch of DNA does in a given cell type: how much each gene is expressed, where chromatin is open, which histone marks sit where, and how methylated each CpG is. Unlike its predecessor, which predicted a fixed panel of tissues, it predicts for one chosen cell state at a time, and that state can be defined by single-cell RNA data from a patient.
+AlphaGenome 2 predicts what a stretch of DNA does in a given cell type: How much each gene is expressed, where chromatin is open, which histone marks sit where, and how methylated each CpG is. Unlike its predecessor, which predicted a fixed panel of tissues, it predicts for one chosen cell state at a time, and that state can be defined by single-cell RNA data from a patient.
 
 That makes it tempting for leukemia, where the questions are about specific cell types and specific variants. But the model is a few weeks old, its own benchmarks are general, and the only way to know where to trust it in blood disease is to test it against measurements it was not built from.
 
@@ -36,13 +35,12 @@ The short answer: AlphaGenome 2 is a good model of **what sequence does**, and a
 | ClinVar noncoding variants           | ClinVar, matched benign          | AUROC 0.89                                  | SpliceAI 0.70, CADD 0.88 |
 | inv(3) enhancer hijacking            | Known biology                    | MECOM up 4–25×                              | scrambled enhancer       |
 | AML methylation changes              | AML blasts vs CD34+ cells        | direction 79%, size far too small           |                          |
-| Epigenetic clocks in AML             | TCGA-LAML, GSE58477              | no age signal                               |                          |
 
 ## How the tests were run
 
-Everything used the public AlphaGenome API with a 1 Mb sequence window and the model's built-in blood conditions: bone-marrow stem and progenitor cells, mature blood cells, and leukemia lines such as K562. For the AML tests, the model was also conditioned on single-cell RNA from AML patients and healthy donors in the same study (van Galen et al., 2019), so that leukemic and normal cells came from the same protocol.
+Everything used the public AlphaGenome API with a 1 Mb sequence window and the model's built-in blood conditions: Bone-marrow stem and progenitor cells, mature blood cells, and leukemia lines such as K562. For the AML tests, the model was also conditioned on single-cell RNA from AML patients and healthy donors in the same study (van Galen et al., 2019), so that leukemic and normal cells came from the same protocol.
 
-Ground truth came from measurements the model was not trained to reproduce directly: sorted-cell methylation arrays, immune-cell RNA atlases, CRISPR interference screens, fine-mapped eQTLs, ClinVar, and patient methylation cohorts. Every comparison has a baseline that needs no model at all, such as distance to a gene or chance, and confidence intervals come from bootstrapping over variants or CpGs. The predictions behind these tests are browsable in the [Myeloid Atlas](/myeloid-atlas/).
+Ground truth came from measurements the model was not trained to reproduce directly: Sorted-cell methylation arrays, immune-cell RNA atlases, CRISPR interference screens, fine-mapped eQTLs, ClinVar, and patient methylation cohorts. Every comparison has a baseline that needs no model at all, such as distance to a gene or chance, and confidence intervals come from bootstrapping over variants or CpGs. The predictions behind these tests are browsable in the [Myeloid Atlas](/myeloid-atlas/).
 
 ## Methylation in blood cells
 
@@ -51,10 +49,10 @@ The first question is whether the model's newest output, CpG methylation, means 
 ![Predicted against measured methylation in sorted blood cells](/figures/agb_methylation.webp)
 
 - **Levels are right.** Correlation is 0.92–0.95 in every cell type, and calibration lies on the diagonal for five of the six.
-- **Neutrophils are the exception.** The model has no measured neutrophil methylation to learn from, and it shows: neutrophil predictions are systematically too low across the middle of the range, even though the correlation is still 0.92.
+- **Neutrophils are the exception.** The model has no measured neutrophil methylation to learn from, and it shows: Neutrophil predictions are systematically too low across the middle of the range, even though the correlation is still 0.92.
 - **Imputed marrow states are nearly as good.** For bone-marrow monocytes, B cells and T cells, where methylation was never measured, correlation with their blood counterparts is 0.93–0.95.
 
-A high correlation for methylation is partly easy: most CpGs are either fully methylated or fully unmethylated in every cell type. The harder test is the next one.
+A high correlation for methylation is partly easy: Most CpGs are either fully methylated or fully unmethylated in every cell type. The harder test is the next one.
 
 ## Differences between blood cell types
 
@@ -65,7 +63,7 @@ If the model only learned which CpGs are generally high or low, it would get lev
 - **The direction of change is right** at a median 92% of CpGs that clearly differ (measured difference above 0.2), and 95% for monocytes against B cells.
 - **Neutrophil pairs are the weakest**, at 71–88%, consistent with the calibration problem above.
 
-This is the result that matters for leukemia work: the model does know which CpGs mark which blood lineage.
+This is the result that matters for leukemia work: The model does know which CpGs mark which blood lineage.
 
 ## Gene expression
 
@@ -85,7 +83,7 @@ Atlas predictions include which DNA elements the model thinks control each gene,
 - **Conditioned on K562, the model separates functional from non-functional elements almost perfectly** (AUROC 0.99, precision–recall 0.93), against 0.71 for distance to the gene.
 - **The cell state matters.** Conditioned on stem cells or T cells instead, the same sequence gives 0.73.
 
-Two caveats keep this from being the headline. The set is small and dominated by MYC, and K562 is one of the model's training cell lines: it has seen K562 chromatin and expression, though never these CRISPR results.
+Two caveats keep this from being the headline. The set is small and dominated by MYC, and K562 is one of the model's training cell lines: It has seen K562 chromatin and expression, though never these CRISPR results.
 
 ## Direction of effect for blood eQTLs
 
@@ -100,7 +98,7 @@ The most direct test of a sequence model is whether it predicts which way a real
 
 ## Known pathogenic regulatory variants
 
-The rest of the benchmark moves to the clinical question: variants in genes that cause familial MDS and AML. The first test uses three regulatory elements where the mechanism is known and the direction of effect is opposite: a broken enhancer in GATA2 intron 4 (GATA2 deficiency), a broken silencer in the ANKRD26 5′UTR (thrombocytopenia 2), and the activating TERT promoter hotspots. Every possible single-base change in each element was scored, and the known variants ranked against all of them. The megakaryocyte state is the model's closest available condition, lung megakaryocytes. A [previous post](/posts/ai-model-non-coding-variants-inherited-blood-cancers/) looks at these elements in more depth; here they serve as a sanity check before the larger test.
+The rest of the benchmark moves to the clinical question: Variants in genes that cause familial MDS and AML. The first test uses three regulatory elements where the mechanism is known and the direction of effect is opposite: A broken enhancer in GATA2 intron 4 (GATA2 deficiency), a broken silencer in the ANKRD26 5′UTR (thrombocytopenia 2), and the activating TERT promoter hotspots. Every possible single-base change in each element was scored, and the known variants ranked against all of them. The megakaryocyte state is the model's closest available condition, lung megakaryocytes. A [previous post](/posts/ai-model-non-coding-variants-inherited-blood-cancers/) looks at these elements in more depth; here they serve as a sanity check before the larger test.
 
 ![Known pathogenic variants ranked among every possible change in three regulatory elements](/figures/agb_known_variants.webp)
 
@@ -122,7 +120,7 @@ From ClinVar, I took every noncoding pathogenic or likely pathogenic variant wit
 - **It adds to existing tools.** Cross-validated, CADD alone gives 0.87 and CADD plus AlphaGenome 2 gives 0.92. CADD plus SpliceAI gives 0.84, and adding AlphaGenome 2 lifts it to 0.92.
 - **The gain over AlphaGenome 1 is small** (+0.03, interval 0.00 to +0.07).
 
-Why it beats the splicing tools is the interesting part. Scored on expression alone, the model reaches 0.90; scored on splicing alone, 0.84. Many of these pathogenic variants do not touch splicing at all: they sit in promoters, 5′UTRs and enhancers and change how much of the gene is made, as the ANKRD26 variants do. A splicing model cannot see those.
+Why it beats the splicing tools is the interesting part. Scored on expression alone, the model reaches 0.90; scored on splicing alone, 0.84. Many of these pathogenic variants do not touch splicing at all: They sit in promoters, 5′UTRs and enhancers and change how much of the gene is made, as the ANKRD26 variants do. A splicing model cannot see those.
 
 The result holds up to the two obvious checks. Ranking each variant only against others in the same gene, which removes any advantage from knowing that some genes carry more pathogenic variants, gives 0.84 for AlphaGenome 2 and 0.88 for CADD. Including TERC lowers AlphaGenome 2 to 0.83 against CADD's 0.89, because most pathogenic TERC variants act on the structure of the telomerase RNA, which this model does not predict. As a sanity check, all 150 canonical splice-site pathogenic variants are flagged at a threshold that passes 95% of benign variants.
 
@@ -145,28 +143,15 @@ The last two tests ask about the leukemic state rather than the sequence. Methyl
 ![Predicted against measured methylation changes in AML](/figures/agb_aml_methylation.webp)
 
 - **The direction is mostly right.** At 2,388 CpGs that clearly change in AML, predicted AML states move the right way at 79%, and progenitor-like AML cells at 85%.
-- **The size is not.** The regression slope of predicted on measured change is 0.06: the model predicts a small fraction of the change seen in patients.
+- **The size is not.** The regression slope of predicted on measured change is 0.06: The model predicts a small fraction of the change seen in patients.
 - **Much of the signal is differentiation, not leukemia.** The difference between normal monocytes and normal stem cells predicts the AML change at 75%. A protocol control, healthy cells profiled in the same study against the model's reference stem cells, sits at chance (51%).
 
 The model knows that leukemic cells resemble immature, partly differentiated blood cells. It does not reproduce the large, disease-specific methylation changes of AML, which come from DNMT3A, TET2 and IDH mutations acting on the whole genome rather than from local sequence.
-
-## Epigenetic clocks in AML
-
-The original motivation for this project was a clock: if the model can say which CpGs are sensitive to cell state, removing them might give a clock that measures age rather than blast composition. Elastic-net clocks were trained on 656 healthy blood samples (Hannum et al., 2013) with and without that filter, and tested in purified cell types and in two AML cohorts.
-
-![Clock sensitivity to cell type and age signal in AML](/figures/agb_clocks.webp)
-
-- **The filter does not help.** Spread of predicted age across purified cell types of the same donor is 6.1 years with the filter, 4.9 with all CpGs and 6.5 for a random half. Filtering on measured variability (4.0) does better.
-- **No clock keeps its age signal in AML.** Correlation with chronological age is at most 0.16 in TCGA-LAML and 0.35 in GSE58477, for every clock including Horvath, Hannum and PhenoAge.
-- **The reason is biological.** The best single age CpG, in ELOVL2, correlates 0.86 with age in healthy blood and 0.15 in AML blasts.
-
-This is a clean negative: model predictions cannot rescue an age signal that leukemia has already erased.
 
 ## What this means in practice
 
 1. **For germline variant interpretation in familial MDS/AML, AlphaGenome 2 is worth adding.** It performs like CADD, better than splicing-only tools, and it catches variants that change expression rather than splicing. It belongs alongside existing scores as a research triage tool, not as evidence for classification.
 2. **For questions about normal blood regulation, it can be trusted in direction.** Which way a variant moves a gene, which lineage a CpG marks, and which element controls a gene in a given cell type are all predicted reliably. How much is not.
-3. **For questions about the leukemic state, it is the wrong tool.** AML-specific methylation and epigenetic age are outside what a sequence model can see.
 
 ## Limits
 
@@ -174,8 +159,7 @@ This is a clean negative: model predictions cannot rescue an age signal that leu
 - **K562 is in the model's training data**, which helps it in the CRISPR test.
 - **Neutrophil predictions are unreliable** throughout, because the model has no measured neutrophil methylation and little measured neutrophil data of any kind.
 - **The rearrangements use representative breakpoints**, not patient ones.
-- **The AlphaGenome terms of use** restrict model output to non-commercial research and exclude clinical use. Everything here is research, and no prediction in this post should inform the care of a patient.
 
 ## Data
 
-All inputs are public: AlphaGenome 2 (API, November 2026), ClinVar (22 November 2026 release), gnomAD v4, CADD v1.7, SpliceAI and Pangolin (Broad lookup service), phyloP 100-way, Human Protein Atlas immune-cell RNA, GSE35069 (Reinius 2012), GSE40279 (Hannum 2013), GSE58477 (Qu 2014), GSE116256 (van Galen 2019), TCGA-LAML (UCSC Xena), eQTL Catalogue fine-mapping (OneK1K, BLUEPRINT), and the EngreitzLab K562 CRISPR benchmark. The predictions are browsable in the [Myeloid Atlas](/myeloid-atlas/). AlphaGenome output is subject to the AlphaGenome Output Terms of Use.
+All inputs are public: AlphaGenome 2 (API, November 2026), ClinVar (22 November 2026 release), gnomAD v4, CADD v1.7, SpliceAI and Pangolin (Broad lookup service), phyloP 100-way, Human Protein Atlas immune-cell RNA, GSE35069 (Reinius 2012), GSE40279 (Hannum 2013), GSE58477 (Qu 2014), GSE116256 (van Galen 2019), TCGA-LAML (UCSC Xena), eQTL Catalogue fine-mapping (OneK1K, BLUEPRINT), and the EngreitzLab K562 CRISPR benchmark. The predictions are browsable in the [Myeloid Atlas](/myeloid-atlas/).
