@@ -300,6 +300,9 @@ const shortDate = (d: Date) =>
     border: 1px solid rgb(var(--color-text-base));
     background: rgb(var(--color-card));
   }
+  .plate img {
+    background: #fff;
+  }
   .plate-head {
     @apply mb-2 flex justify-between pb-1 font-mono text-[9px] uppercase;
     color: rgb(var(--color-muted));
@@ -307,10 +310,7 @@ const shortDate = (d: Date) =>
   }
   .plate img {
     @apply block h-auto w-full;
-    mix-blend-mode: multiply;
-  }
-  :global(html[data-theme="dark"]) .plate img {
-    mix-blend-mode: normal;
+    border: 1px solid rgb(var(--color-border));
   }
   .plate :global(.plate-grid) {
     @apply block w-full;

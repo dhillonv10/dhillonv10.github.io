@@ -676,16 +676,12 @@ html[data-toc="open"] .lw-toc-show {
   height: 7px;
 }
 
-/* figures: a plate with an ink frame, caption in mono */
+/* figures keep their own colours: plain white, thin ink frame, no tint */
 .lw-figure img {
   border-radius: 0;
   border: 1px solid rgb(var(--color-text-base));
-  background: rgb(var(--color-card));
-  padding: 14px;
-  box-sizing: border-box;
-  mix-blend-mode: multiply;
-}
-html[data-theme="dark"] .lw-figure img {
+  background: #fff;
+  padding: 0;
   mix-blend-mode: normal;
 }
 .lw-caption {
