@@ -2975,10 +2975,16 @@
       A.atlas = a;
       setupSearch();
       route();
-      addEventListener("hashchange", () => {
+      let lastHash = location.hash;
+      const onNav = () => {
+        if (location.hash === lastHash) return;
+        lastHash = location.hash;
         route();
         window.scrollTo(0, 0);
-      });
+      };
+      addEventListener("hashchange", onNav);
+      addEventListener("popstate", onNav);
+      document.addEventListener("astro:page-load", onNav);
       let rz;
       addEventListener("resize", () => {
         clearTimeout(rz);
