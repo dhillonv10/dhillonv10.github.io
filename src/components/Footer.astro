@@ -9,7 +9,9 @@ const { noMarginTop = false } = Astro.props;
 ---
 
 <footer class={`site-foot ${noMarginTop ? "" : "mt-auto"}`}>
-  <span class="who">Vik Dhillon. Made with ❤️ in Pasadena.</span>
+  <span class="who"
+    >Vik Dhillon. Made with <span class="heart">&lt;3</span> in Pasadena.</span
+  >
   <div class="right">
     <a
       class="motto"
@@ -32,6 +34,9 @@ const { noMarginTop = false } = Astro.props;
   .motto {
     @apply font-mono text-xs font-bold;
     color: rgb(var(--color-text-base));
+  }
+  .heart {
+    color: rgb(var(--color-accent));
   }
   .motto:hover {
     @apply text-skin-accent;
