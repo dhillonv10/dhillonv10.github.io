@@ -9,13 +9,16 @@ const { noMarginTop = false } = Astro.props;
 ---
 
 <footer class={`site-foot ${noMarginTop ? "" : "mt-auto"}`}>
-  <span class="who">
-    Vik Dhillon &bull;
-    <a href="https://www.flickr.com/photos/tracilawson/6216133338"
-      >Stay hungry. Stay foolish.</a
+  <span class="who">Vik Dhillon. Made with ❤️ in Pasadena.</span>
+  <div class="right">
+    <a
+      class="motto"
+      href="https://www.flickr.com/photos/tracilawson/6216133338"
     >
-  </span>
-  <Socials centered />
+      Stay hungry. Stay foolish.
+    </a>
+    <Socials centered />
+  </div>
 </footer>
 
 <style>
@@ -25,11 +28,15 @@ const { noMarginTop = false } = Astro.props;
     background: rgb(var(--color-card));
     padding: 10px 28px;
   }
-  .who {
-    @apply font-mono text-xs;
-    color: rgb(var(--color-muted));
+  .who,
+  .motto {
+    @apply font-mono text-xs font-bold;
+    color: rgb(var(--color-text-base));
   }
-  .who a:hover {
+  .motto:hover {
     @apply text-skin-accent;
+  }
+  .right {
+    @apply flex flex-col items-center gap-2 sm:flex-row sm:gap-4;
   }
 </style>
