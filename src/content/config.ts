@@ -7,6 +7,10 @@ const blog = defineCollection({
     z.object({
       author: z.string().default(SITE.author),
       pubDatetime: z.date(),
+      // Scheduled posts: the post is left out of the site (page, lists, RSS, search)
+      // until this time, and shows this time as its date. It goes live at the first
+      // build after it, which a scheduled rebuild triggers (see .github/workflows).
+      publishAfter: z.date().optional(),
       modDatetime: z.date().optional().nullable(),
       title: z.string(),
       subtitle: z.string().optional(),

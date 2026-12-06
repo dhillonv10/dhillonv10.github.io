@@ -9,8 +9,21 @@ const dates = postDates as Record<string, string>;
 const getPosts = async (
   filter?: (entry: CollectionEntry<"blog">) => boolean
 ): Promise<CollectionEntry<"blog">[]> => {
-  const posts = await getCollection("blog", filter);
+  const now = Date.now();
+  const posts = (await getCollection("blog", filter)).filter(
+    // scheduled posts stay out of the site until their time (but show in `astro dev`)
+    post =>
+      import.meta.env.DEV ||
+      !post.data.publishAfter ||
+      post.data.publishAfter.getTime() <= now
+  );
   return posts.map(post => {
+    if (post.data.publishAfter) {
+      return {
+        ...post,
+        data: { ...post.data, pubDatetime: post.data.publishAfter },
+      };
+    }
     const committed = dates[post.id];
     if (!committed) return post;
     return {
