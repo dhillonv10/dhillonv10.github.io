@@ -1,5 +1,5 @@
 ---
-title: "Gut dark matter: a pilot hunt for new bacterial species in under-sampled stool"
+title: "Looking for new bacterial species in under-sampled stool"
 author: Vik Dhillon
 pubDatetime: 2026-12-05T09:00:00-08:00
 slug: gut-dark-matter-pilot
@@ -9,7 +9,7 @@ takeaways:
   - "**Almost everything was already known.** Of 212 gut genomes recovered from seven stool metagenomes (rural Cameroon and Indian tribal communities), 208 matched a species that already has a genome in a public catalogue. That is the expected result, and it shows the screen is not inventing novelty. Known does not mean named: 158 of the 208 only have a placeholder ID."
   - "**Two genomes look like candidate new species.** The stronger is a Muribaculaceae genome sharing only about 82% ANI with anything I could find, well below the 95% species line. The weaker is a Coprococcus relative at about 90%. Both come from one Cameroon stool sample each."
   - "**The outside checks mattered.** Comparing against SPIRE and NCBI genomes changed two of the four genomes the pipeline first flagged. Screening against the gut catalogue and GTDB alone would have overstated novelty. Seven samples is a pilot, and a bin is not an isolate."
-description: "Seven public stool metagenomes, 212 scored gut genomes, 208 known species and two candidate new ones, with every outside check reported."
+description: "Seven public stool metagenomes, 208 known species and two candidate new ones."
 ---
 
 This is a pilot hunt for bacterial species that have no genome in the reference catalogues, in stool from populations the catalogues undersample. I took seven public stool metagenomes, four from children in rural Bokito, Cameroon and three from Indian tribal communities, and put every genome I could recover through the same strict screen.
