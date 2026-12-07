@@ -1,5 +1,5 @@
 ---
-title: "Looking for new bacterial species in under-sampled stool"
+title: "Looking for new bacterial species"
 author: Vik Dhillon
 pubDatetime: 2026-12-05T09:00:00-08:00
 slug: gut-dark-matter-pilot
