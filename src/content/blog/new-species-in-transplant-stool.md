@@ -12,7 +12,7 @@ takeaways:
 description: "Five candidate undescribed gut bacteria assembled from 60 stem cell transplant stool metagenomes, two of them appearing after engraftment."
 ---
 
-![From bins to candidates](/figures/hsct_h01_funnel.webp)
+![How close each genome is to its nearest known relative](/figures/hsct_h00_nearest_relative.webp)
 
 ## Summary
 
@@ -22,6 +22,8 @@ We looked for bacterial species that have no genome in any public catalogue, in 
 - **6 bins passed every check we ran, and they represent 5 distinct candidate new species.** All are Lachnospiraceae, a large family of gut Clostridia. Three came from pre-transplant stool (species A to C) and two from stool taken 22 and 26 days after transplant in a single patient (species D and E).
 - The most interesting finding is in the post-engraftment stool. Two candidate species were assembled from patient 653 after the systemic antibiotic courses had ended, and one of them (species E) was recovered independently from two separate stools four days apart (99.98% ANI between the two bins).
 - These are inferences from assembled genomes, not formal species descriptions. The transplant context is background. Nothing here links these organisms to any clinical outcome.
+
+![From bins to candidates](/figures/hsct_h01_funnel.webp)
 
 |                                                        |                Genomes |
 | ------------------------------------------------------ | ---------------------: |
