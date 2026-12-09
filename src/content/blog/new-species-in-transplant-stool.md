@@ -2,40 +2,55 @@
 title: "New species in transplant stool"
 author: Vik Dhillon
 pubDatetime: 2026-12-08T09:00:00-08:00
+modDatetime: 2026-12-09T12:00:00-08:00
 slug: new-species-in-transplant-stool
 type: note
 draft: false
 takeaways:
-  - "**Five candidate new species.** From 60 assembled stool metagenomes, 6 bins passed every check, all Lachnospiraceae."
-  - "**Two appear after engraftment.** In patient 653, species E and D are undetectable on days -6 and +18, then present on days +22 and +26."
+  - "**Five candidate new species.** From 79 assembled stool metagenomes, 6 bins passed every check, all Lachnospiraceae."
+  - "**One was seen in two patients.** Species D is in patient 653 after engraftment (day +26) and in patient FMT.0020 before transplant (day −6, 98.97% ANI)."
+  - "**Two appear after engraftment.** In patient 653, species E and D are undetectable on days −6 and +18, then present on days +22 and +26."
   - "**Genome-only inference.** These are not formal species descriptions, and nothing links them to a clinical outcome."
-description: "Five candidate undescribed gut bacteria assembled from 60 stem cell transplant stool metagenomes, two of them appearing after engraftment."
+description: "Five candidate undescribed gut bacteria assembled from 79 stem cell transplant stool metagenomes, two of them appearing after engraftment."
 ---
 
 ![How close each genome is to its nearest known relative](/figures/hsct_h00_nearest_relative.webp)
+
+![From bins to candidates](/figures/hsct_h01_funnel.webp)
 
 ## Summary
 
 We looked for bacterial species that have no genome in any public catalogue, in stool from patients who received an allogeneic hematopoietic stem cell transplant (HSCT). These patients are an unusual gut ecosystem. Conditioning chemotherapy and broad-spectrum antibiotics remove most of the normal community within days, and what regrows is not always what was there before.
 
-- We assembled 60 stool metagenomes (30 from before transplant, 27 from day +10 or later, 3 in between) and recovered 2,688 genome bins. 1,041 bins were complete and clean enough to score, and 1,029 of them match a species that already has a genome.
-- **6 bins passed every check we ran, and they represent 5 distinct candidate new species.** All are Lachnospiraceae, a large family of gut Clostridia. Three came from pre-transplant stool (species A to C) and two from stool taken 22 and 26 days after transplant in a single patient (species D and E).
+- We assembled 79 stool metagenomes (41 from before transplant, 35 from day +10 or later, 3 in between) and recovered 3,717 genome bins. 1,421 bins were complete and clean enough to score, and 1,406 of them match a species that already has a genome.
+- **6 bins passed every check we ran, and they represent 5 distinct candidate new species.** A seventh bin, from a different patient, is a second sighting of one of them (see the candidate table). All are Lachnospiraceae, a large family of gut Clostridia. Three came from pre-transplant stool (species A to C) and two from stool taken 22 and 26 days after transplant in a single patient (species D and E).
+- **Species D turned up in a second patient, before transplant.** `SRR14092314.bin.103` (patient FMT.0020, day −6, 98.2% complete) matches species D at 98.97% ANI, so D is not specific to post-engraftment stool. It was not detectable in patient 653 on days −6 or +18.
 - The most interesting finding is in the post-engraftment stool. Two candidate species were assembled from patient 653 after the systemic antibiotic courses had ended, and one of them (species E) was recovered independently from two separate stools four days apart (99.98% ANI between the two bins).
 - These are inferences from assembled genomes, not formal species descriptions. The transplant context is background. Nothing here links these organisms to any clinical outcome.
 
-![From bins to candidates](/figures/hsct_h01_funnel.webp)
-
 |                                                        |                Genomes |
 | ------------------------------------------------------ | ---------------------: |
-| Samples assembled and scored                           |               60 of 82 |
-| Genome bins assembled                                  |                  2,688 |
-| Scored (at least 50% complete, under 10% contaminated) |                  1,041 |
-| Known species                                          |                  1,029 |
-| Borderline (94 to 96% ANI)                             |                      5 |
+| Samples assembled and scored                           |               79 of 82 |
+| Genome bins assembled                                  |                  3,717 |
+| Scored (at least 50% complete, under 10% contaminated) |                  1,421 |
+| Known species                                          |                  1,406 |
+| Borderline (94 to 96% ANI)                             |                      6 |
 | Candidate bins that passed the outside checks          | 6 (5 distinct species) |
-| Waiting on a reference genome download                 |                      1 |
+| Waiting on a reference genome download                 |                      2 |
 
 ![Scored genomes per sample](/figures/hsct_h02_per_sample.webp)
+
+## Background
+
+**What a MAG is.** Most gut bacteria cannot be grown in a lab, so their genomes are recovered straight from stool DNA. Sequencing shatters all the DNA in a sample into short reads. _Assembly_ joins overlapping reads into longer fragments (contigs), and _binning_ groups those contigs so that each group comes from one organism. A group that passes quality checks is a metagenome-assembled genome (MAG). Quality is judged by completeness and contamination (we call a bin scoreable at ≥50% complete and <10% contaminated), and a bin is a candidate new species when it falls below the usual species cut-off against every reference genome (<94% average nucleotide identity here).
+
+**Why new species are still being found.** Public genome catalogues are far from complete. A recent, large agent-driven search of about 62,000 public environmental metagenomes (an independent project by ry-xu, announced on X as @small_LM, with code at https://github.com/ry-xu/mag-research) reports roughly 200,000 new bacterial and archaeal species relative to GTDB R232, SPIRE, GlobDB, a Chinese genome catalogue and 430,670 newer public MAGs. Its author also reports that most samples gave nothing new, that yield varied strongly by habitat, and that specialist wild-animal guts were far more productive per dollar than human guts (about 140 versus about 21 new species per dollar). Those figures are the article's own and we have not checked them.
+
+**What that means for human stool.** Human gut samples are well sampled, so new species there are rare and the useful question is where to look. Transplant stool is a plausible place. Conditioning chemotherapy and broad-spectrum antibiotics remove most of the community within days, and what regrows is not always what was there before. Collections like this one (MSKCC, PRJNA545312 and PRJNA491657) are also deep, longitudinal and have rarely been assembled sample by sample.
+
+**How this pilot differs from that search.** We use standard, published tools (MEGAHIT, MetaBAT2, CheckM2, skani) on a fixed cohort of 79 stool samples chosen by two rules written down before assembly, not an adaptive search across the whole archive. We call a bin known at ≥96% ANI to any genome in MGnify, GTDB, SPIRE or NCBI, and we require every candidate to pass those outside checks before we report it. The large search deduplicates at 95% ANI and screens bins for chimeras with GUNC.
+
+The scale is the main difference. This is a small pilot of 79 samples, not a catalogue.
 
 ## What we did
 
@@ -47,7 +62,7 @@ We looked for bacterial species that have no genome in any public catalogue, in 
 
 - _Queue 1, the first run._ At least 3 Gb of sequence, at least 60 species in the profile, ranked by species count, at most two samples per patient. It was meant to be blind to timing, but it turned out to favour pre-transplant stool, which is the most diverse (44 of the 60 selected samples were from before day 0).
 - _Queue 2, the post-engraftment run._ Day +10 or later, at least 30 species, between 3 and 10 Gb of sequence, at most two samples per patient, ranked by species count. Only 35 samples passed, so all 35 were used and the thresholds were not loosened. Eight of them had already been assembled in queue 1.
-- Three runs over 12 Gb were excluded in advance because the reads would not fit on the disk of the machine used. 19 further samples failed at the read-conversion step for the same reason (see Limits).
+- Three runs over 12 Gb were excluded in advance because the reads would not fit on the disk of the machine used. 19 further samples first failed at the read-conversion step for the same reason. They were rerun with a leaner conversion and all 19 finished, so they are in these results (see Limits).
 
 ![How samples were chosen](/figures/hsct_h05_selection.webp)
 
@@ -59,9 +74,9 @@ We looked for bacterial species that have no genome in any public catalogue, in 
 
 ![Identity of known genomes](/figures/hsct_h03_identity.webp)
 
-**7. Outside checks before reporting.** The reference sets in step 5 have gaps, so a pipeline candidate can simply be a known species they lack. Of the 14 bins the pipeline called candidates, 8 turned out to be known. Every candidate was therefore compared with the SPIRE v1 catalogue (all representatives of its family, from the bulk archive) and with every NCBI genome of its genus. A bin at 96% ANI or more to either was recorded as known and dropped. Only bins below 94% in every check are reported as candidates.
+**7. Outside checks before reporting.** The reference sets in step 5 have gaps, so a pipeline candidate can simply be a known species they lack. Of the 16 bins the pipeline called candidates, 9 turned out to be known and one (`SRR14092314.bin.103`) matched an already validated candidate. Every candidate was therefore compared with the SPIRE v1 catalogue (all representatives of its family, from the bulk archive) and with every NCBI genome of its genus. A bin at 96% ANI or more to either was recorded as known and dropped. Only bins below 94% in every check are reported as candidates.
 
-**8. Are two candidates the same species?** All validated bins were compared pairwise with skani (`--slow`). Only two are related (99.98% ANI), which is why 6 bins are 5 species.
+**8. Are two candidates the same species?** All validated bins were compared pairwise with skani (`--slow`). Only two pairs are related: bins 50 and 4 (99.98% ANI), and bin 83 with `SRR14092314.bin.103` (98.97% ANI, aligned over about 87% of each genome). The seven bins therefore make 5 species, and bin.103 inherits bin 83's outside-check result because it is at least 96% ANI to it.
 
 **9. Do the candidates appear in the patients' other samples?** Reads from the patient's other shotgun samples (7 million reads each) were mapped onto each candidate genome with minimap2. Only alignments of at least 97% identity, at least 100 bp long and covering at least 70% of the read were kept. Read counts alone mislead, because close relatives cross-map. The test is **breadth**, the share of the genome covered by at least one read. An organism that is truly present covers a share of its genome that fits its depth, while cross-mapping puts reads on a small share of it (about 2% for the pre-transplant candidates and at most 0.5% for the post-engraftment ones). Unrelated patients' samples served as controls.
 
@@ -69,68 +84,87 @@ We looked for bacterial species that have no genome in any public catalogue, in 
 
 ## Samples
 
-| Run                                                         | Patient  | Day vs transplant |  Depth (Gb) | Selected by         | Bins | Scored | Known | Borderline | Candidate |
-| ----------------------------------------------------------- | -------- | ----------------: | ----------: | ------------------- | ---: | -----: | ----: | ---------: | --------: |
-| [SRR13697172](https://www.ncbi.nlm.nih.gov/sra/SRR13697172) | 668      |              −862 |         7.3 | Pre-transplant rule |   79 |     32 |    32 |          0 |         0 |
-| [SRR13221824](https://www.ncbi.nlm.nih.gov/sra/SRR13221824) | FMT.0009 |              +147 |         3.5 | Both                |   45 |     18 |    18 |          0 |         0 |
-| [SRR14092332](https://www.ncbi.nlm.nih.gov/sra/SRR14092332) | 2105     |                −7 |         6.3 | Pre-transplant rule |   73 |     25 |    24 |          0 |         1 |
-| [SRR14092318](https://www.ncbi.nlm.nih.gov/sra/SRR14092318) | FMT.0009 |                −6 |         5.5 | Pre-transplant rule |   53 |     28 |    28 |          0 |         0 |
-| [SRR14092333](https://www.ncbi.nlm.nih.gov/sra/SRR14092333) | 2105     |                −8 |         6.5 | Pre-transplant rule |   67 |     32 |    32 |          0 |         0 |
-| [SRR13221820](https://www.ncbi.nlm.nih.gov/sra/SRR13221820) | FMT.0050 |               −10 |         4.2 | Pre-transplant rule |   53 |     20 |    19 |          0 |         0 |
-| [SRR14092180](https://www.ncbi.nlm.nih.gov/sra/SRR14092180) | FMT.0061 |               +36 |         6.3 | Both                |   79 |     33 |    33 |          0 |         0 |
-| [SRR14092348](https://www.ncbi.nlm.nih.gov/sra/SRR14092348) | 1042     |                −9 |         9.3 | Pre-transplant rule |   90 |     35 |    34 |          0 |         1 |
-| [SRR14092287](https://www.ncbi.nlm.nih.gov/sra/SRR14092287) | FMT.0114 |               −23 |         4.7 | Pre-transplant rule |   65 |     23 |    23 |          0 |         0 |
-| [SRR13697171](https://www.ncbi.nlm.nih.gov/sra/SRR13697171) | 668      |              −857 |         3.4 | Pre-transplant rule |   42 |      9 |     9 |          0 |         0 |
-| [SRR13697183](https://www.ncbi.nlm.nih.gov/sra/SRR13697183) | 2065     |                −3 |         3.3 | Pre-transplant rule |   45 |      9 |     9 |          0 |         0 |
-| [SRR14092278](https://www.ncbi.nlm.nih.gov/sra/SRR14092278) | FMT.0187 |                −5 |         5.4 | Pre-transplant rule |   49 |     27 |    27 |          0 |         0 |
-| [SRR14092173](https://www.ncbi.nlm.nih.gov/sra/SRR14092173) | FMT.0066 |                −2 |         4.6 | Pre-transplant rule |   47 |     20 |    20 |          0 |         0 |
-| [SRR14092294](https://www.ncbi.nlm.nih.gov/sra/SRR14092294) | FMT.0106 |               −15 |         7.3 | Pre-transplant rule |   64 |     30 |    30 |          0 |         0 |
-| [SRR14092272](https://www.ncbi.nlm.nih.gov/sra/SRR14092272) | 1042     |                −8 |         6.3 | Pre-transplant rule |   59 |     21 |    20 |          1 |         0 |
-| [SRR14092281](https://www.ncbi.nlm.nih.gov/sra/SRR14092281) | FMT.0136 |                −3 |         5.1 | Pre-transplant rule |   58 |     19 |    19 |          0 |         0 |
-| [SRR14092186](https://www.ncbi.nlm.nih.gov/sra/SRR14092186) | 1252     |               +85 |         5.7 | Both                |   56 |     18 |    18 |          0 |         0 |
-| [SRR14092236](https://www.ncbi.nlm.nih.gov/sra/SRR14092236) | 1110     |               +10 |         5.7 | Both                |   68 |     26 |    26 |          0 |         0 |
-| [SRR14092326](https://www.ncbi.nlm.nih.gov/sra/SRR14092326) | 2142     |                −7 |         5.5 | Pre-transplant rule |   65 |     27 |    26 |          0 |         1 |
-| [SRR14092296](https://www.ncbi.nlm.nih.gov/sra/SRR14092296) | FMT.0103 |               −13 |         4.9 | Pre-transplant rule |   36 |     17 |    17 |          0 |         0 |
-| [SRR13697093](https://www.ncbi.nlm.nih.gov/sra/SRR13697093) | FMT.0077 |                −6 |         3.8 | Pre-transplant rule |   44 |     15 |    15 |          0 |         0 |
-| [SRR14092292](https://www.ncbi.nlm.nih.gov/sra/SRR14092292) | FMT.0107 |               −20 |         4.6 | Pre-transplant rule |   55 |     22 |    22 |          0 |         0 |
-| [SRR14092327](https://www.ncbi.nlm.nih.gov/sra/SRR14092327) | 2142     |                −8 |         6.2 | Pre-transplant rule |   65 |     25 |    25 |          0 |         0 |
-| [SRR13697224](https://www.ncbi.nlm.nih.gov/sra/SRR13697224) | FMT.0064 |               −10 |         3.6 | Pre-transplant rule |   46 |     18 |    18 |          0 |         0 |
-| [SRR14092277](https://www.ncbi.nlm.nih.gov/sra/SRR14092277) | FMT.0187 |                −2 |         3.8 | Pre-transplant rule |   39 |     15 |    15 |          0 |         0 |
-| [SRR14092205](https://www.ncbi.nlm.nih.gov/sra/SRR14092205) | 1252     |                −6 |         7.3 | Pre-transplant rule |   49 |     21 |    21 |          0 |         0 |
-| [SRR13221825](https://www.ncbi.nlm.nih.gov/sra/SRR13221825) | FMT.0035 |               +53 |         3.7 | Both                |   45 |     23 |    22 |          1 |         0 |
-| [SRR13697221](https://www.ncbi.nlm.nih.gov/sra/SRR13697221) | FMT.0064 |               +39 |         4.3 | Both                |   36 |     14 |    13 |          1 |         0 |
-| [SRR14092253](https://www.ncbi.nlm.nih.gov/sra/SRR14092253) | 1105     |                −3 |         5.6 | Pre-transplant rule |   42 |     15 |    15 |          0 |         0 |
-| [SRR14092298](https://www.ncbi.nlm.nih.gov/sra/SRR14092298) | FMT.0099 |               −13 |         5.5 | Pre-transplant rule |   39 |     14 |    14 |          0 |         0 |
-| [SRR13697153](https://www.ncbi.nlm.nih.gov/sra/SRR13697153) | 1203     |                +1 |         3.5 | Pre-transplant rule |   56 |     17 |    17 |          0 |         0 |
-| [SRR13221827](https://www.ncbi.nlm.nih.gov/sra/SRR13221827) | FMT.0020 |               +40 |         3.4 | Both                |   44 |     19 |    19 |          0 |         0 |
-| [SRR13221826](https://www.ncbi.nlm.nih.gov/sra/SRR13221826) | FMT.0035 |               −21 |         3.9 | Pre-transplant rule |   37 |     16 |    16 |          0 |         0 |
-| [SRR13697111](https://www.ncbi.nlm.nih.gov/sra/SRR13697111) | 1110     |                +6 |         4.1 | Pre-transplant rule |   42 |     18 |    18 |          0 |         0 |
-| [SRR13697085](https://www.ncbi.nlm.nih.gov/sra/SRR13697085) | FMT.0092 |              +194 |         4.3 | Both                |   52 |     22 |    22 |          0 |         0 |
-| [SRR14092282](https://www.ncbi.nlm.nih.gov/sra/SRR14092282) | FMT.0120 |               +36 |         4.2 | Both                |   55 |     26 |    26 |          0 |         0 |
-| [SRR13697218](https://www.ncbi.nlm.nih.gov/sra/SRR13697218) | FMT.0066 |                +6 |         3.3 | Pre-transplant rule |   28 |      9 |     9 |          0 |         0 |
-| [SRR14092291](https://www.ncbi.nlm.nih.gov/sra/SRR14092291) | FMT.0111 |                −7 |         4.1 | Pre-transplant rule |   40 |     15 |    15 |          0 |         0 |
-| [SRR14092303](https://www.ncbi.nlm.nih.gov/sra/SRR14092303) | FMT.0094 |               +35 |         4.4 | Both                |   42 |     16 |    16 |          0 |         0 |
-| [SRR13697226](https://www.ncbi.nlm.nih.gov/sra/SRR13697226) | FMT.0034 |               −28 |         3.0 | Pre-transplant rule |   33 |     11 |    11 |          0 |         0 |
-| [SRR14092297](https://www.ncbi.nlm.nih.gov/sra/SRR14092297) | FMT.0099 |               +49 |         6.8 | Both                |   55 |     19 |    19 |          0 |         0 |
-| [SRR13221829](https://www.ncbi.nlm.nih.gov/sra/SRR13221829) | FMT.0010 |               +40 |         3.4 | Both                |   23 |      7 |     7 |          0 |         0 |
-| [SRR13697131](https://www.ncbi.nlm.nih.gov/sra/SRR13697131) | FMT.0111 |                −8 |         3.4 | Pre-transplant rule |   31 |     11 |    11 |          0 |         0 |
-| [SRR14092183](https://www.ncbi.nlm.nih.gov/sra/SRR14092183) | FMT.0039 |                −6 |         3.1 | Pre-transplant rule |   43 |     15 |    15 |          0 |         0 |
-| [SRR13697092](https://www.ncbi.nlm.nih.gov/sra/SRR13697092) | FMT.0091 |                −4 |         3.1 | Pre-transplant rule |   19 |     12 |    12 |          0 |         0 |
-| [SRR13697173](https://www.ncbi.nlm.nih.gov/sra/SRR13697173) | 653      |               +26 | 4.357593774 | Post-engraftment    |   54 |     22 |    19 |          1 |         2 |
-| [SRR13221831](https://www.ncbi.nlm.nih.gov/sra/SRR13221831) | FMT.0034 |               +28 | 4.827017591 | Post-engraftment    |   40 |     14 |    13 |          1 |         0 |
-| [SRR13697174](https://www.ncbi.nlm.nih.gov/sra/SRR13697174) | 653      |               +22 | 4.823844027 | Post-engraftment    |   35 |     19 |    18 |          0 |         1 |
-| [SRR13697214](https://www.ncbi.nlm.nih.gov/sra/SRR13697214) | FMT.0066 |               +15 |  3.77398685 | Post-engraftment    |   23 |     11 |    11 |          0 |         0 |
-| [SRR13697068](https://www.ncbi.nlm.nih.gov/sra/SRR13697068) | 1042     |              +326 | 3.252710455 | Post-engraftment    |   37 |     11 |    11 |          0 |         0 |
-| [SRR13697179](https://www.ncbi.nlm.nih.gov/sra/SRR13697179) | 2065     |               +13 |  4.37833464 | Post-engraftment    |   37 |      7 |     7 |          0 |         0 |
-| [SRR13221823](https://www.ncbi.nlm.nih.gov/sra/SRR13221823) | FMT.0009 |               +40 | 3.510854808 | Post-engraftment    |   24 |      7 |     7 |          0 |         0 |
-| [SRR13221817](https://www.ncbi.nlm.nih.gov/sra/SRR13221817) | FMT.0001 |               +58 | 3.491063563 | Post-engraftment    |   21 |      9 |     9 |          0 |         0 |
-| [SRR14092334](https://www.ncbi.nlm.nih.gov/sra/SRR14092334) | 2065     |               +12 | 5.291650092 | Post-engraftment    |   27 |      7 |     7 |          0 |         0 |
-| [SRR13697150](https://www.ncbi.nlm.nih.gov/sra/SRR13697150) | 1203     |               +11 | 4.032387697 | Post-engraftment    |   19 |      6 |     6 |          0 |         0 |
-| [SRR13697201](https://www.ncbi.nlm.nih.gov/sra/SRR13697201) | 668      |               +62 | 3.940464829 | Post-engraftment    |   28 |     11 |    11 |          0 |         0 |
-| [SRR13697078](https://www.ncbi.nlm.nih.gov/sra/SRR13697078) | FMT.0093 |               +39 |  3.26222454 | Post-engraftment    |   26 |     13 |    13 |          0 |         0 |
-| [SRR13221819](https://www.ncbi.nlm.nih.gov/sra/SRR13221819) | FMT.0050 |               +76 | 3.443852258 | Post-engraftment    |   27 |      9 |     9 |          0 |         0 |
-| [SRR13697149](https://www.ncbi.nlm.nih.gov/sra/SRR13697149) | 1203     |               +12 |  4.67796273 | Post-engraftment    |   21 |      5 |     5 |          0 |         0 |
-| [SRR14092238](https://www.ncbi.nlm.nih.gov/sra/SRR14092238) | 1105     |               +26 | 4.532945265 | Post-engraftment    |   16 |      6 |     6 |          0 |         0 |
+| Run                                                         | Patient  | Day vs transplant | Depth (Gb) | Selected by         | Bins | Scored | Known | Borderline | Candidate |
+| ----------------------------------------------------------- | -------- | ----------------: | ---------: | ------------------- | ---: | -----: | ----: | ---------: | --------: |
+| [SRR13697172](https://www.ncbi.nlm.nih.gov/sra/SRR13697172) | 668      |              −862 |        7.3 | Pre-transplant rule |   79 |     32 |    32 |          0 |         0 |
+| [SRR13221824](https://www.ncbi.nlm.nih.gov/sra/SRR13221824) | FMT.0009 |              +147 |        3.5 | Both                |   45 |     18 |    18 |          0 |         0 |
+| [SRR14092332](https://www.ncbi.nlm.nih.gov/sra/SRR14092332) | 2105     |                −7 |        6.3 | Pre-transplant rule |   73 |     25 |    24 |          0 |         1 |
+| [SRR14092318](https://www.ncbi.nlm.nih.gov/sra/SRR14092318) | FMT.0009 |                −6 |        5.5 | Pre-transplant rule |   53 |     28 |    28 |          0 |         0 |
+| [SRR14092333](https://www.ncbi.nlm.nih.gov/sra/SRR14092333) | 2105     |                −8 |        6.5 | Pre-transplant rule |   67 |     32 |    32 |          0 |         0 |
+| [SRR13221820](https://www.ncbi.nlm.nih.gov/sra/SRR13221820) | FMT.0050 |               −10 |        4.2 | Pre-transplant rule |   53 |     20 |    19 |          0 |         0 |
+| [SRR14092180](https://www.ncbi.nlm.nih.gov/sra/SRR14092180) | FMT.0061 |               +36 |        6.3 | Both                |   79 |     33 |    33 |          0 |         0 |
+| [SRR14092348](https://www.ncbi.nlm.nih.gov/sra/SRR14092348) | 1042     |                −9 |        9.3 | Pre-transplant rule |   90 |     35 |    34 |          0 |         1 |
+| [SRR14092287](https://www.ncbi.nlm.nih.gov/sra/SRR14092287) | FMT.0114 |               −23 |        4.7 | Pre-transplant rule |   65 |     23 |    23 |          0 |         0 |
+| [SRR13697171](https://www.ncbi.nlm.nih.gov/sra/SRR13697171) | 668      |              −857 |        3.4 | Pre-transplant rule |   42 |      9 |     9 |          0 |         0 |
+| [SRR13697183](https://www.ncbi.nlm.nih.gov/sra/SRR13697183) | 2065     |                −3 |        3.3 | Pre-transplant rule |   45 |      9 |     9 |          0 |         0 |
+| [SRR14092278](https://www.ncbi.nlm.nih.gov/sra/SRR14092278) | FMT.0187 |                −5 |        5.4 | Pre-transplant rule |   49 |     27 |    27 |          0 |         0 |
+| [SRR14143425](https://www.ncbi.nlm.nih.gov/sra/SRR14143425) | FMT.0080 |                −5 |        9.9 | Pre-transplant rule |   97 |     42 |    42 |          0 |         0 |
+| [SRR14092181](https://www.ncbi.nlm.nih.gov/sra/SRR14092181) | FMT.0061 |               −17 |       10.1 | Pre-transplant rule |   85 |     34 |    33 |          0 |         0 |
+| [SRR14092173](https://www.ncbi.nlm.nih.gov/sra/SRR14092173) | FMT.0066 |                −2 |        4.6 | Pre-transplant rule |   47 |     20 |    20 |          0 |         0 |
+| [SRR14092294](https://www.ncbi.nlm.nih.gov/sra/SRR14092294) | FMT.0106 |               −15 |        7.3 | Pre-transplant rule |   64 |     30 |    30 |          0 |         0 |
+| [SRR14092272](https://www.ncbi.nlm.nih.gov/sra/SRR14092272) | 1042     |                −8 |        6.3 | Pre-transplant rule |   59 |     21 |    20 |          1 |         0 |
+| [SRR14092281](https://www.ncbi.nlm.nih.gov/sra/SRR14092281) | FMT.0136 |                −3 |        5.1 | Pre-transplant rule |   58 |     19 |    19 |          0 |         0 |
+| [SRR14092186](https://www.ncbi.nlm.nih.gov/sra/SRR14092186) | 1252     |               +85 |        5.7 | Both                |   56 |     18 |    18 |          0 |         0 |
+| [SRR14092236](https://www.ncbi.nlm.nih.gov/sra/SRR14092236) | 1110     |               +10 |        5.7 | Both                |   68 |     26 |    26 |          0 |         0 |
+| [SRR14092254](https://www.ncbi.nlm.nih.gov/sra/SRR14092254) | 1105     |                −4 |       11.5 | Pre-transplant rule |   71 |     21 |    21 |          0 |         0 |
+| [SRR14092326](https://www.ncbi.nlm.nih.gov/sra/SRR14092326) | 2142     |                −7 |        5.5 | Pre-transplant rule |   65 |     27 |    26 |          0 |         1 |
+| [SRR14092296](https://www.ncbi.nlm.nih.gov/sra/SRR14092296) | FMT.0103 |               −13 |        4.9 | Pre-transplant rule |   36 |     17 |    17 |          0 |         0 |
+| [SRR13697093](https://www.ncbi.nlm.nih.gov/sra/SRR13697093) | FMT.0077 |                −6 |        3.8 | Pre-transplant rule |   44 |     15 |    15 |          0 |         0 |
+| [SRR14092160](https://www.ncbi.nlm.nih.gov/sra/SRR14092160) | FMT.0092 |                −9 |        8.9 | Pre-transplant rule |   78 |     29 |    29 |          0 |         0 |
+| [SRR14092292](https://www.ncbi.nlm.nih.gov/sra/SRR14092292) | FMT.0107 |               −20 |        4.6 | Pre-transplant rule |   55 |     22 |    22 |          0 |         0 |
+| [SRR14092327](https://www.ncbi.nlm.nih.gov/sra/SRR14092327) | 2142     |                −8 |        6.2 | Pre-transplant rule |   65 |     25 |    25 |          0 |         0 |
+| [SRR13697224](https://www.ncbi.nlm.nih.gov/sra/SRR13697224) | FMT.0064 |               −10 |        3.6 | Pre-transplant rule |   46 |     18 |    18 |          0 |         0 |
+| [SRR14092316](https://www.ncbi.nlm.nih.gov/sra/SRR14092316) | FMT.0010 |                −6 |        8.6 | Pre-transplant rule |   76 |     23 |    23 |          0 |         0 |
+| [SRR14092342](https://www.ncbi.nlm.nih.gov/sra/SRR14092342) | 1362     |                −4 |        7.4 | Pre-transplant rule |   48 |     14 |    14 |          0 |         0 |
+| [SRR14092277](https://www.ncbi.nlm.nih.gov/sra/SRR14092277) | FMT.0187 |                −2 |        3.8 | Pre-transplant rule |   39 |     15 |    15 |          0 |         0 |
+| [SRR14092205](https://www.ncbi.nlm.nih.gov/sra/SRR14092205) | 1252     |                −6 |        7.3 | Pre-transplant rule |   49 |     21 |    21 |          0 |         0 |
+| [SRR13221825](https://www.ncbi.nlm.nih.gov/sra/SRR13221825) | FMT.0035 |               +53 |        3.7 | Both                |   45 |     23 |    22 |          1 |         0 |
+| [SRR13697221](https://www.ncbi.nlm.nih.gov/sra/SRR13697221) | FMT.0064 |               +39 |        4.3 | Both                |   36 |     14 |    13 |          1 |         0 |
+| [SRR14092253](https://www.ncbi.nlm.nih.gov/sra/SRR14092253) | 1105     |                −3 |        5.6 | Pre-transplant rule |   42 |     15 |    15 |          0 |         0 |
+| [SRR14092298](https://www.ncbi.nlm.nih.gov/sra/SRR14092298) | FMT.0099 |               −13 |        5.5 | Pre-transplant rule |   39 |     14 |    14 |          0 |         0 |
+| [SRR13697153](https://www.ncbi.nlm.nih.gov/sra/SRR13697153) | 1203     |                +1 |        3.5 | Pre-transplant rule |   56 |     17 |    17 |          0 |         0 |
+| [SRR13221827](https://www.ncbi.nlm.nih.gov/sra/SRR13221827) | FMT.0020 |               +40 |        3.4 | Both                |   44 |     19 |    19 |          0 |         0 |
+| [SRR14092314](https://www.ncbi.nlm.nih.gov/sra/SRR14092314) | FMT.0020 |                −6 |       11.9 | Pre-transplant rule |   68 |     26 |    25 |          0 |         0 |
+| [SRR13221826](https://www.ncbi.nlm.nih.gov/sra/SRR13221826) | FMT.0035 |               −21 |        3.9 | Pre-transplant rule |   37 |     16 |    16 |          0 |         0 |
+| [SRR13697111](https://www.ncbi.nlm.nih.gov/sra/SRR13697111) | 1110     |                +6 |        4.1 | Pre-transplant rule |   42 |     18 |    18 |          0 |         0 |
+| [SRR13697085](https://www.ncbi.nlm.nih.gov/sra/SRR13697085) | FMT.0092 |              +194 |        4.3 | Both                |   52 |     22 |    22 |          0 |         0 |
+| [SRR14092282](https://www.ncbi.nlm.nih.gov/sra/SRR14092282) | FMT.0120 |               +36 |        4.2 | Both                |   55 |     26 |    26 |          0 |         0 |
+| [SRR14092266](https://www.ncbi.nlm.nih.gov/sra/SRR14092266) | 1044     |                −6 |        7.1 | Pre-transplant rule |   48 |     15 |    15 |          0 |         0 |
+| [SRR13697218](https://www.ncbi.nlm.nih.gov/sra/SRR13697218) | FMT.0066 |                +6 |        3.3 | Pre-transplant rule |   28 |      9 |     9 |          0 |         0 |
+| [SRR14092293](https://www.ncbi.nlm.nih.gov/sra/SRR14092293) | FMT.0106 |               +25 |        8.8 | Both                |   53 |     25 |    25 |          0 |         0 |
+| [SRR14092291](https://www.ncbi.nlm.nih.gov/sra/SRR14092291) | FMT.0111 |                −7 |        4.1 | Pre-transplant rule |   40 |     15 |    15 |          0 |         0 |
+| [SRR14092267](https://www.ncbi.nlm.nih.gov/sra/SRR14092267) | 1044     |                −7 |        7.1 | Pre-transplant rule |   60 |     18 |    18 |          0 |         0 |
+| [SRR14092305](https://www.ncbi.nlm.nih.gov/sra/SRR14092305) | FMT.0094 |                −2 |        5.7 | Pre-transplant rule |   40 |     15 |    15 |          0 |         0 |
+| [SRR14092303](https://www.ncbi.nlm.nih.gov/sra/SRR14092303) | FMT.0094 |               +35 |        4.4 | Both                |   42 |     16 |    16 |          0 |         0 |
+| [SRR13697226](https://www.ncbi.nlm.nih.gov/sra/SRR13697226) | FMT.0034 |               −28 |        3.0 | Pre-transplant rule |   33 |     11 |    11 |          0 |         0 |
+| [SRR14092297](https://www.ncbi.nlm.nih.gov/sra/SRR14092297) | FMT.0099 |               +49 |        6.8 | Both                |   55 |     19 |    19 |          0 |         0 |
+| [SRR13221829](https://www.ncbi.nlm.nih.gov/sra/SRR13221829) | FMT.0010 |               +40 |        3.4 | Both                |   23 |      7 |     7 |          0 |         0 |
+| [SRR13697131](https://www.ncbi.nlm.nih.gov/sra/SRR13697131) | FMT.0111 |                −8 |        3.4 | Pre-transplant rule |   31 |     11 |    11 |          0 |         0 |
+| [SRR14092183](https://www.ncbi.nlm.nih.gov/sra/SRR14092183) | FMT.0039 |                −6 |        3.1 | Pre-transplant rule |   43 |     15 |    15 |          0 |         0 |
+| [SRR13697092](https://www.ncbi.nlm.nih.gov/sra/SRR13697092) | FMT.0091 |                −4 |        3.1 | Pre-transplant rule |   19 |     12 |    12 |          0 |         0 |
+| [SRR14092302](https://www.ncbi.nlm.nih.gov/sra/SRR14092302) | FMT.0097 |                −1 |       11.2 | Pre-transplant rule |   49 |     14 |    14 |          0 |         0 |
+| [SRR14092153](https://www.ncbi.nlm.nih.gov/sra/SRR14092153) | FMT.0092 |              +342 |        6.7 | Post-engraftment    |   48 |     17 |    17 |          0 |         0 |
+| [SRR13697173](https://www.ncbi.nlm.nih.gov/sra/SRR13697173) | 653      |               +26 |        4.4 | Post-engraftment    |   54 |     22 |    19 |          1 |         2 |
+| [SRR13221831](https://www.ncbi.nlm.nih.gov/sra/SRR13221831) | FMT.0034 |               +28 |        4.8 | Post-engraftment    |   40 |     14 |    13 |          1 |         0 |
+| [SRR13697174](https://www.ncbi.nlm.nih.gov/sra/SRR13697174) | 653      |               +22 |        4.8 | Post-engraftment    |   35 |     19 |    18 |          0 |         1 |
+| [SRR13697214](https://www.ncbi.nlm.nih.gov/sra/SRR13697214) | FMT.0066 |               +15 |        3.8 | Post-engraftment    |   23 |     11 |    11 |          0 |         0 |
+| [SRR13697068](https://www.ncbi.nlm.nih.gov/sra/SRR13697068) | 1042     |              +326 |        3.3 | Post-engraftment    |   37 |     11 |    11 |          0 |         0 |
+| [SRR14092269](https://www.ncbi.nlm.nih.gov/sra/SRR14092269) | 1042     |               +30 |       10.0 | Post-engraftment    |   34 |     15 |    15 |          0 |         0 |
+| [SRR14092169](https://www.ncbi.nlm.nih.gov/sra/SRR14092169) | FMT.0066 |               +18 |        6.0 | Post-engraftment    |   34 |     11 |    11 |          0 |         0 |
+| [SRR13697179](https://www.ncbi.nlm.nih.gov/sra/SRR13697179) | 2065     |               +13 |        4.4 | Post-engraftment    |   37 |      7 |     7 |          0 |         0 |
+| [SRR14092295](https://www.ncbi.nlm.nih.gov/sra/SRR14092295) | FMT.0103 |               +53 |        7.3 | Post-engraftment    |   44 |     19 |    19 |          0 |         0 |
+| [SRR14092202](https://www.ncbi.nlm.nih.gov/sra/SRR14092202) | 1252     |              +194 |        6.2 | Post-engraftment    |   30 |     17 |    17 |          0 |         0 |
+| [SRR13221823](https://www.ncbi.nlm.nih.gov/sra/SRR13221823) | FMT.0009 |               +40 |        3.5 | Post-engraftment    |   24 |      7 |     7 |          0 |         0 |
+| [SRR14092321](https://www.ncbi.nlm.nih.gov/sra/SRR14092321) | 668      |               +28 |        7.4 | Post-engraftment    |   28 |     11 |    10 |          1 |         0 |
+| [SRR13221817](https://www.ncbi.nlm.nih.gov/sra/SRR13221817) | FMT.0001 |               +58 |        3.5 | Post-engraftment    |   21 |      9 |     9 |          0 |         0 |
+| [SRR14092334](https://www.ncbi.nlm.nih.gov/sra/SRR14092334) | 2065     |               +12 |        5.3 | Post-engraftment    |   27 |      7 |     7 |          0 |         0 |
+| [SRR14092280](https://www.ncbi.nlm.nih.gov/sra/SRR14092280) | FMT.0136 |               +11 |        5.7 | Post-engraftment    |   38 |     14 |    14 |          0 |         0 |
+| [SRR13697150](https://www.ncbi.nlm.nih.gov/sra/SRR13697150) | 1203     |               +11 |        4.0 | Post-engraftment    |   19 |      6 |     6 |          0 |         0 |
+| [SRR13697201](https://www.ncbi.nlm.nih.gov/sra/SRR13697201) | 668      |               +62 |        3.9 | Post-engraftment    |   28 |     11 |    11 |          0 |         0 |
+| [SRR13697078](https://www.ncbi.nlm.nih.gov/sra/SRR13697078) | FMT.0093 |               +39 |        3.3 | Post-engraftment    |   26 |     13 |    13 |          0 |         0 |
+| [SRR13221819](https://www.ncbi.nlm.nih.gov/sra/SRR13221819) | FMT.0050 |               +76 |        3.4 | Post-engraftment    |   27 |      9 |     9 |          0 |         0 |
+| [SRR13697149](https://www.ncbi.nlm.nih.gov/sra/SRR13697149) | 1203     |               +12 |        4.7 | Post-engraftment    |   21 |      5 |     5 |          0 |         0 |
+| [SRR14092238](https://www.ncbi.nlm.nih.gov/sra/SRR14092238) | 1105     |               +26 |        4.5 | Post-engraftment    |   16 |      6 |     6 |          0 |         0 |
 
 ## The 5 candidate species
 
@@ -145,11 +179,17 @@ Species A to C come from pre-transplant stool and D and E from post-engraftment 
 | E   | _Novisyntrophococcus_-like       | `SRR13697173.bin.50` | 653, day +26 | 86.0% / 0.0%                 | 2.78 Mb, 54% | no hit (0 of 2,742 Lachnospiraceae reps)                   | no hit (0 of 7 Novisyntrophococcus genomes; genus is sparsely sampled)                                                                                   |
 | E   | _Novisyntrophococcus_-like       | `SRR13697174.bin.4`  | 653, day +22 | 92.4% / 0.0%                 | 3.07 Mb, 54% | no hit (0 of 2,742 Lachnospiraceae reps)                   | no hit (0 of 7 Novisyntrophococcus genomes; genus is sparsely sampled)                                                                                   |
 
+**A second sighting of species D.** `SRR14092314.bin.103` came from patient FMT.0020 (day −6, before transplant). It is 98.2% complete and 3.0% contaminated (3.12 Mb, 48% GC), and its closest reference is the same distant CABSEG01 genome as bin.83 (82.5% ANI). The two bins are 98.97% ANI to each other, so we count them as one species. It is not listed in the table as a separate row because it was not re-run through the SPIRE and NCBI checks.
+
 ![Best match for each validated bin](/figures/hsct_h04_candidate_evidence.webp)
+
+Seen across all scored genomes, the candidates sit far below the known species in both groups of stool:
+
+![Identity to the nearest reference, before transplant and after engraftment](/figures/hsct_h10_identity_pre_post.webp)
 
 **How strong is each call?**
 
-- **D is the strongest genome.** `SRR13697173.bin.83` is 99.5% complete with 1.3% contamination, and its closest relative is a distant 82% ANI. NCBI holds no genomes under its placeholder genus name (CABSEG01), so the genus-level check was not possible, but SPIRE (2,742 representatives) found nothing closer.
+- **D is the strongest genome, and it has two independent sightings.** Bin 83 and `SRR14092314.bin.103` (a different patient, before transplant) are 98.97% ANI to each other. `SRR13697173.bin.83` is 99.5% complete with 1.3% contamination, and its closest relative is a distant 82% ANI. NCBI holds no genomes under its placeholder genus name (CABSEG01), so the genus-level check was not possible, but SPIRE (2,742 representatives) found nothing closer.
 - **E is the cleanest novelty call and has two independent assemblies.** `bin.50` (86% complete, day +26) and `bin.4` (92% complete, day +22) share 99.98% ANI. Neither aligns to anything in SPIRE or to the 7 public NCBI _Novisyntrophococcus_ genomes. The genus is sparsely sampled, so "no hit" partly reflects how few genomes exist.
 - **A is the strongest pre-transplant call.** `SRR14092332.bin.55` is 71% complete and aligns to nothing in SPIRE (0 of 2,729) or among 332 NCBI _Allocoprococcus_ genomes.
 - **B and C are weaker.** Both are only about 57 to 58% complete. For B, the alignments cover under 20% of the bin, so the 83% ANI figure rests on little sequence, and its marker-protein identity (96% over 6 markers) is higher, so it may be a divergent strain of a described species with a fragmentary assembly. For C (_Choladousia_-like, `SRR14092326.bin.35`, patient 2142), the nearest NCBI genome is 89.8% ANI over 80% of the bin, close enough that further _Choladousia_ genomes (five new ones appeared in 2026-11) could change the call.
@@ -212,7 +252,7 @@ Median species per sample is 75 in the 30 days before transplant and 18 on days 
 
 - **Genome-only inference.** All candidates are metagenome-assembled genomes from single-sample assemblies. None has had GTDB-Tk classification, rRNA recovery or re-binning with read mapping. Bins 83 and 4 are high in completeness, but no rRNA or tRNA genes were recovered, so they do not meet the strict MIMAG high-quality standard.
 - **Absent from the references we checked is not absent from science.** The newest public MAG collections have not been searched.
-- **Failed samples.** 19 samples failed at the read-conversion step (fasterq-dump reported its disk limit exceeded) on the machine used, and three more runs were excluded in advance as too large. They are not in these results, and they are the obvious targets for an HPC run. The failures fell mostly on the larger runs (a few were only 4 to 7 Gb), so they remove some of the deepest samples. We have no reason to think they bias which species are found, but we have not tested that.
+- **Samples not run.** Three runs over 12 Gb were excluded in advance because the reads would not fit on the disk of the machine used. The 19 samples that first failed at read conversion were rerun and are included. The three excluded runs are the obvious targets for an HPC run.
 - **Association only.** Patient context is background. No outcomes are public, and each post-engraftment finding comes from a single patient.
 - **Mapping is a subsample.** 7 million reads per sample and a 97% identity cutoff.
 
@@ -222,5 +262,6 @@ Median species per sample is 75 in the 30 days before transplant and 18 on days 
 - Co-assemble or re-bin patient 653's two post-engraftment stools together to get a single better genome for species E.
 - Map reads for species C.
 - Look for each candidate organism in other cohorts.
-- Run the 19 failed samples and the three large runs on the HPC.
+- Run the three large runs on the HPC.
+- Check the candidates against the public catalogues once they are released (GlobDB and the large agent-built MAG catalogue), without uploading data.
 - Search the undersampled-population and other heme cohorts.
