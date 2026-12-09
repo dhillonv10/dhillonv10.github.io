@@ -14,8 +14,6 @@ takeaways:
 description: "Five candidate undescribed gut bacteria assembled from 79 stem cell transplant stool metagenomes, two of them appearing after engraftment."
 ---
 
-![How close each genome is to its nearest known relative](/figures/hsct_h00_nearest_relative.webp)
-
 ![From bins to candidates](/figures/hsct_h01_funnel.webp)
 
 ## Summary
