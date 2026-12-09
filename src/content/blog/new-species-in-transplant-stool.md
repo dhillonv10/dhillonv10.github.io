@@ -248,6 +248,22 @@ Profiling all 395 samples let us check the textbook picture before looking for a
 
 Median species per sample is 75 in the 30 days before transplant and 18 on days 5 to 20 after it. 47 of 123 samples in that window are over 50% _Enterococcus_. Individual patients show the usual pattern (collapse within a week, _Enterococcus_ or Proteobacteria takeover, slow Clostridia return), plus a few exceptions that remain hypotheses only.
 
+## Chimerism check (GUNC)
+
+Candidate genomes built from assembled metagenomes can be chimeras, with contigs from more than one organism merged into one bin. We screened all seven candidate bins (the six validated candidates plus the second sighting of species D) with GUNC v1.1.1 against the progenomes 2.1 reference.
+
+| Bin                 | Species             | Clade separation score | Contamination portion | Reference representation | Pass |
+| ------------------- | ------------------- | ---------------------- | --------------------- | ------------------------ | ---- |
+| SRR14092332.bin.55  | A                   | 0.43                   | 0.38                  | 0.60                     | yes  |
+| SRR14092348.bin.10  | B                   | 0.35                   | 0.69                  | 0.51                     | yes  |
+| SRR14092326.bin.35  | C                   | 0.17                   | 0.76                  | 0.52                     | yes  |
+| SRR13697173.bin.83  | D                   | 0.17                   | 0.52                  | 0.51                     | yes  |
+| SRR14092314.bin.103 | D (second sighting) | 0.10                   | 0.52                  | 0.52                     | yes  |
+| SRR13697173.bin.50  | E                   | 0.09                   | 0.78                  | 0.50                     | yes  |
+| SRR13697174.bin.4   | E                   | 0.10                   | 0.79                  | 0.50                     | yes  |
+
+All seven bins pass GUNC (clade separation score at or below 0.45). Two caveats apply. First, GUNC scores at the genus level for all seven, and the reference representation scores are low (0.50 to 0.60), as expected for lineages with no close relative in the reference. That makes the contamination portion and score less informative than they would be for a well-represented lineage. The two highest clade separation scores, bins 55 (A) and 10 (B), are close to the 0.45 threshold and are the ones we would look at first with a second method. Second, we ran GUNC with diamond 2.2.8, although GUNC v1.1.1 asks for 2.1.24, so we bypassed its version check. A pass is evidence against chimerism, not proof of a clean genome.
+
 ## Limits
 
 - **Genome-only inference.** All candidates are metagenome-assembled genomes from single-sample assemblies. None has had GTDB-Tk classification, rRNA recovery or re-binning with read mapping. Bins 83 and 4 are high in completeness, but no rRNA or tRNA genes were recovered, so they do not meet the strict MIMAG high-quality standard.
