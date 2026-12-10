@@ -763,7 +763,8 @@ html[data-toc="open"] .lw-toc-show {
 }
 
 /* collapsible block (long tables) */
-.lw-post-body details.samples {
+.lw-post-body > details.samples {
+  grid-column: 2 / 5;
   display: block;
   margin: 1rem 0 1.5rem;
   border: 1px solid rgb(var(--color-text-base));
@@ -801,13 +802,6 @@ html[data-toc="open"] .lw-toc-show {
   color: rgb(var(--color-accent));
 }
 .lw-post-body details.samples table {
-  display: block;
-  max-width: 100%;
   margin: 0;
-  overflow-x: auto;
-  font-size: 0.85em;
-}
-.lw-post-body details.samples th,
-.lw-post-body details.samples td {
-  white-space: nowrap;
+  max-width: 100%;
 }
