@@ -85,6 +85,9 @@ The scale is the main difference. This is a small pilot of 79 samples, not a cat
 
 ## Samples
 
+<details class="samples">
+<summary>Show all 79 samples</summary>
+
 | Run                                                         | Patient  | Day vs transplant | Depth (Gb) | Selected by         | Bins | Scored | Known | Borderline | Candidate |
 | ----------------------------------------------------------- | -------- | ----------------: | ---------: | ------------------- | ---: | -----: | ----: | ---------: | --------: |
 | [SRR13697172](https://www.ncbi.nlm.nih.gov/sra/SRR13697172) | 668      |              −862 |        7.3 | Pre-transplant rule |   79 |     32 |    32 |          0 |         0 |
@@ -166,6 +169,8 @@ The scale is the main difference. This is a small pilot of 79 samples, not a cat
 | [SRR13221819](https://www.ncbi.nlm.nih.gov/sra/SRR13221819) | FMT.0050 |               +76 |        3.4 | Post-engraftment    |   27 |      9 |     9 |          0 |         0 |
 | [SRR13697149](https://www.ncbi.nlm.nih.gov/sra/SRR13697149) | 1203     |               +12 |        4.7 | Post-engraftment    |   21 |      5 |     5 |          0 |         0 |
 | [SRR14092238](https://www.ncbi.nlm.nih.gov/sra/SRR14092238) | 1105     |               +26 |        4.5 | Post-engraftment    |   16 |      6 |     6 |          0 |         0 |
+
+</details>
 
 ## The 4 candidate species
 
@@ -265,14 +270,14 @@ After the first draft of this post we checked the candidates against a wider set
 
 GlobDB is a large species-dereplicated collection of public microbial genomes. Its release 232 lists 4,549 NCBI genomes (GenBank and RefSeq accessions) in the Lachnospiraceae. We downloaded all of them and ran skani (`--slow`) against the seven bins from the GUNC section. This takes in the genomes of every genus involved, whatever name NCBI gives them.
 
-| Bin                                          | Species            |                       Best ANI in the set | Reference                                                                             |
-| -------------------------------------------- | ------------------ | ----------------------------------------: | ------------------------------------------------------------------------------------- |
-| `SRR14092326.bin.35`                         | C                  | **97.26%** (54% of the reference aligned) | GCA_958422845.1, _Choladousia_ sp958422845, a MAG from a 2023 study of another cohort |
-| `SRR14092348.bin.10`                         | B                  |                                     83.5% | GCA_022769625.1                                                                       |
-| `SRR13697173.bin.83`                         | D                  |                                     82.7% | GCA_902476645.1 (CABSEG01)                                                            |
-| `SRR14092314.bin.103`                        | D, second sighting |                                     82.5% | GCA_902476645.1 (CABSEG01)                                                            |
-| `SRR14092332.bin.55`                         | A                  |                              no alignment | none                                                                                  |
-| `SRR13697173.bin.50` and `SRR13697174.bin.4` | E                  |                              no alignment | none                                                                                  |
+| Bin                                          | Species            |                       Best ANI in the set | Reference                                                                              |
+| -------------------------------------------- | ------------------ | ----------------------------------------: | -------------------------------------------------------------------------------------- |
+| `SRR14092326.bin.35`                         | C                  | **97.26%** (54% of the reference aligned) | GCA*958422845.1, \_Choladousia* sp958422845, a MAG from a 2023 study of another cohort |
+| `SRR14092348.bin.10`                         | B                  |                                     83.5% | GCA_022769625.1                                                                        |
+| `SRR13697173.bin.83`                         | D                  |                                     82.7% | GCA_902476645.1 (CABSEG01)                                                             |
+| `SRR14092314.bin.103`                        | D, second sighting |                                     82.5% | GCA_902476645.1 (CABSEG01)                                                             |
+| `SRR14092332.bin.55`                         | A                  |                              no alignment | none                                                                                   |
+| `SRR13697173.bin.50` and `SRR13697174.bin.4` | E                  |                              no alignment | none                                                                                   |
 
 **Species C is known.** At 97.26% ANI it is above our 96% line, so it is the same species as a genome that has been public since 2023. We had already compared it with all 19 _Choladousia_ genomes on NCBI and got 89.8%. That check missed the match because NCBI labels the 2023 genome "uncultured Lachnospiraceae bacterium", so a search by genus name never returned it. We have removed C from the candidates and kept the other letters as they were, so the species are A, B, D and E.
 

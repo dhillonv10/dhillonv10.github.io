@@ -761,3 +761,53 @@ html[data-toc="open"] .lw-toc-show {
   border-radius: 0;
   border: 1px solid rgb(var(--color-text-base));
 }
+
+/* collapsible block (long tables) */
+.lw-post-body details.samples {
+  display: block;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid rgb(var(--color-text-base));
+  user-select: auto;
+  cursor: default;
+}
+.lw-post-body details.samples > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  list-style: none;
+}
+.lw-post-body details.samples > summary::-webkit-details-marker {
+  display: none;
+}
+.lw-post-body details.samples > summary::after {
+  content: "+";
+  font-size: 16px;
+  color: rgb(var(--color-accent));
+}
+.lw-post-body details.samples[open] > summary {
+  border-bottom: 1px solid rgb(var(--color-text-base));
+}
+.lw-post-body details.samples[open] > summary::after {
+  content: "\2212";
+}
+.lw-post-body details.samples > summary:hover {
+  color: rgb(var(--color-accent));
+}
+.lw-post-body details.samples table {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  font-size: 0.85em;
+}
+.lw-post-body details.samples th,
+.lw-post-body details.samples td {
+  white-space: nowrap;
+}
