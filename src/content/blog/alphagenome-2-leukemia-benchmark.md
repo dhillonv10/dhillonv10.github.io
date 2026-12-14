@@ -22,7 +22,7 @@ This post is that test. Ten benchmarks, all on public data, each with a simple b
 - **Variants in the germline and in rearrangements.** Can it tell disease-causing sequence changes from harmless ones in genes that cause familial MDS and AML?
 - **The leukemic state itself.** Does it capture how leukemic cells differ from normal ones, and can that be used to build an epigenetic clock?
 
-The short answer: AlphaGenome 2 is a good model of **what sequence does**, and a poor model of **what leukemia does to a cell**. Most of the clinical value sits in the first.
+The short answer: AlphaGenome 2 is a good model of what sequence does, and a poor model of what leukemia does to a cell. Most of the clinical value sits in the first.
 
 | Test                                 | Ground truth                     | Result                                      | Baseline                 |
 | ------------------------------------ | -------------------------------- | ------------------------------------------- | ------------------------ |

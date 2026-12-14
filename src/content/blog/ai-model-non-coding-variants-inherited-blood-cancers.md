@@ -27,9 +27,9 @@ In both, the causal variants are non-coding, the mechanism is understood, and th
 
 AlphaGenome 2 predicts gene expression from DNA sequence in a specified cell type. It can be conditioned on single-cell RNA data, so the same variant can be scored in different cells.
 
-We asked a narrow question: **At the regulatory elements where the answer is already known, does the model find the pathogenic variants, get the direction right, and place the effect in a sensible cell type?**
+We asked a narrow question: At the regulatory elements where the answer is already known, does the model find the pathogenic variants, get the direction right, and place the effect in a sensible cell type?
 
-- We scored **every possible single-base change**: 120 in the ANKRD26 5′UTR and 300 in the GATA2 enhancer. Nothing was hand-picked.
+- We scored every possible single-base change: 120 in the ANKRD26 5′UTR and 300 in the GATA2 enhancer. Nothing was hand-picked.
 - Truth labels came from ClinVar, which reflects family segregation and reporter assays, not the model.
 - The model was conditioned on three bone-marrow cell populations from a public atlas: stem/progenitor cells, megakaryocytes and monocytes.
 - The expected directions, the cell types and the pass thresholds were written down before any variant was scored.
@@ -64,7 +64,7 @@ The model also gets the baseline right. It predicts that megakaryocytes have lar
 
 This is where the model adds something to what is already on record. The intron 4 enhancer contains three recognisable transcription-factor sites: An E-box, a GATA site and an ETS site. The known pathogenic single-base variant is in the ETS site, and the patient deletion spans the E-box.
 
-The model ranks the **GATA site** as the most sensitive part of the element. Thirteen single-base changes that are not classified as pathogenic are predicted to reduce GATA2 expression at least as much as the known variant:
+The model ranks the GATA site as the most sensitive part of the element. Thirteen single-base changes that are not classified as pathogenic are predicted to reduce GATA2 expression at least as much as the known variant:
 
 - **Ten are in the GATA site** (c.1017+545 to c.1017+548), with predicted losses of up to 41%. None is in ClinVar.
 - **Two are at one E-box position** (c.1017+535). One of them, c.1017+535G>T, is currently listed in ClinVar as likely benign.
@@ -85,8 +85,8 @@ In the ANKRD26 5′UTR the same exercise flags an uncertain variant, c.-125T>C, 
 ## What this means in practice for a hematologist
 
 1. At elements where the mechanism is known, AlphaGenome 2 reproduces it, in the right direction, and the result is stable across independent cell datasets.
-2. That makes it reasonable to use as a **triage tool** for non-coding variants in myeloid predisposition genes: a way to decide which uncertain variants deserve a reporter assay or a closer look at the family.
-3. It is **not evidence for classification**. The GATA-site variants are predictions. The disagreement with ClinVar over c.1017+535G>T is a reason to re-examine that entry, not to overturn it.
+2. That makes it reasonable to use as a triage tool for non-coding variants in myeloid predisposition genes: a way to decide which uncertain variants deserve a reporter assay or a closer look at the family.
+3. It is not evidence for classification. The GATA-site variants are predictions. The disagreement with ClinVar over c.1017+535G>T is a reason to re-examine that entry, not to overturn it.
 
 The most useful next step is a reporter assay of the GATA-site and E-box variants in a haematopoietic cell line, alongside the known pathogenic variant as a control.
 

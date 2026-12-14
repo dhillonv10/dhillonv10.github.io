@@ -86,7 +86,7 @@ From Plato's Key, the authors list as future work post-trained models, multi-hop
 **What we found.**
 
 - Through the hub: 40.3%, against 39.1% for pairwise maps; 102.8% of pairwise for the median pair (CI 101.8–104.2%). At or above pairwise in 139 of 180 pairs; above the floor in all 180. **Pass.**
-- With **no map at all**, a relative's key works in its parent at 44.5%, as well as the hub. Between unrelated models of the same width, no map gives 1.6%, the floor.
+- With no map at all, a relative's key works in its parent at 44.5%, as well as the hub. Between unrelated models of the same width, no map gives 1.6%, the floor.
 - The no-map transfer is weakest for the math and code models, which had the most additional training (base Qwen2.5-7B into its Math version: 13%), and close to the hub for most instruct and chat models.
 - Every relative is closest to its own parent by CKA (10 of 10; figure below). By a second measure, map residual, 8 of 10; that measure favours narrow models, so CKA is the fair test. **Pass.**
 

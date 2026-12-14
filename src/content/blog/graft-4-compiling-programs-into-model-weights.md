@@ -16,7 +16,7 @@ description: "A short program, compiled straight into a language model's weights
 ## Summary
 
 GRAFT-3 showed that new abilities can be added to a pretrained model by installing small hand-built “packages” of units. Each package was
-built by agents over hours, for one task, on one model. GRAFT-4 set out to make grafts **general** and **fast**: write a short program,
+built by agents over hours, for one task, on one model. GRAFT-4 set out to make grafts general and fast: write a short program,
 compile it straight into the model's weights with no training, and do that for many tasks, several model families and several programs at
 once, in minutes, without changing anything else the model does.
 
@@ -32,7 +32,7 @@ once, in minutes, without changing anything else the model does.
 
 ## 1. What is a graft?
 
-A graft is a small set of **new** units added to a pretrained model: extra MLP neurons and attention heads that start at zero, so the grown
+A graft is a small set of new units added to a pretrained model: extra MLP neurons and attention heads that start at zero, so the grown
 model is exactly the original model until something is installed. A program says what the new units should compute; the compiler decides
 their weights.
 
@@ -49,8 +49,8 @@ def program(P):
 Compiling this program installs about 216,000 new non-zero weights (216,028 for the family compile of this variant, `results/packages/compare.animals-colors.K1.json`):
 
 - **Markers** (layers 20-22) tag the tokens the program selects. Three chained layers each re-check the tag.
-- An **answer flag** (layer 22) fires only at the position where the model is about to answer.
-- A **new attention head** (layer 23) reads the tagged tokens: it counts them, compares two counts or copies one.
+- An answer flag (layer 22) fires only at the position where the model is about to answer.
+- A new attention head (layer 23) reads the tagged tokens: it counts them, compares two counts or copies one.
 - **Read-out units** (layer 24) turn the head's output into the answer tokens.
 
 Every unit is a gated pair that writes exactly zero unless its gate opens. That is why a graft can be inspected unit by unit and removed
@@ -151,7 +151,7 @@ _Figure F3. The same 7 source programs compiled for four models from three famil
 ### 5a. From parts to a compiler
 
 GRAFT-3 built a library of parts: token markers, a counting head, a fetch head, threshold bits, emit units, guards. Builder agents
-assembled them by hand for each task. GRAFT-4 treats those parts as an **instruction set**. A small language (glang) exposes them, and a
+assembled them by hand for each task. GRAFT-4 treats those parts as an instruction set. A small language (glang) exposes them, and a
 compiler lowers each instruction to measured parts.
 
 | GRAFT-3 part           | glang instruction                      | What changed in GRAFT-4                                                                               |
@@ -346,20 +346,20 @@ _Figure F5. User-flagged wrong answers per round. (Time per fix: Figure F12, sec
 1. The model serves a stream of prompts.
 2. Simulated users flag its wrong answers.
 3. A monitor clusters the flags; 5 or more flags make a report.
-4. A **fresh agent** reads only the report and writes a glang patch plus regression tests.
+4. A fresh agent reads only the report and writes a glang patch plus regression tests.
 5. The compiler builds the patch label-free.
 6. A gate checks the regression tests, the probes and the held-out safety set.
 7. If the gate passes, the patch is installed as a package.
 
 **v0:** all three agent-written patches passed the gate. In the next round, flags fell for number words (22 → 6) and body parts (19 → 15),
-but **rose** for digits (21 → 24). The two patches had nearly identical templates and interfered.
+but rose for digits (21 → 24). The two patches had nearly identical templates and interfered.
 
 **v1** adds two things:
 
 - each patch is compiled with the other reports' prompts as negatives
 - a suite gate re-runs every installed patch's tests at each install
 
-Body parts and number words installed (suite 10/10). The digits patch was **rejected** by the gate (own regression 2/5) and removed
+Body parts and number words installed (suite 10/10). The digits patch was rejected by the gate (own regression 2/5) and removed
 bit-exactly. In round 3:
 
 | Pattern           | Flags                                   |

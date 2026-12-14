@@ -23,7 +23,7 @@ _Figure 0. The setup. The sender (here Mistral-7B) reads the prompt with its own
 
 **Our first post** ([Nine LLMs, one key space](/posts/nine-llms-one-key-space/)) turned that pairwise trick into a single shared space. There is one map per model into a hub, instead of one per pair, and we showed we could even build it without paired data.
 
-**Our second post** ([Inside the shared key space](/posts/inside-the-shared-key-space/)) went further, from single keys to whole sequences. A small Qwen model read a prompt and handed _all_ its hidden states into the middle of a bigger Qwen model, which finished the job. That only worked because every Qwen model cuts text into the same tokens. We ended that post with the obvious open problem: **can this work between models that don't share a tokenizer?**
+**Our second post** ([Inside the shared key space](/posts/inside-the-shared-key-space/)) went further, from single keys to whole sequences. A small Qwen model read a prompt and handed _all_ its hidden states into the middle of a bigger Qwen model, which finished the job. That only worked because every Qwen model cuts text into the same tokens. We ended that post with the obvious open problem: can this work between models that don't share a tokenizer?
 
 **Universal Neuralese.** Around the same time, a public project (["Universal Neuralese"](https://github.com/ayan-bandyopadhyay/neuralese-swarms)) claimed latent communication between models, which pushed us to try. When we read the code, several of its comparisons were hard to interpret without the controls you'd want, such as a text baseline, a no-information floor, or a check that the plumbing is exact. So we decided to build those controls in from the start.
 
@@ -86,7 +86,7 @@ The receivers' own test accuracy ranges from 16.4% (Falcon) to 24.5% (Llama), wi
 
 ### 5.1 The handover works, across every pair
 
-**One-line answer:** a different model family finishes the job from translated states at **91.6% [89.1, 93.9]** of its own accuracy. With no information passed, it gets **0%**.
+**One-line answer:** a different model family finishes the job from translated states at 91.6% [89.1, 93.9] of its own accuracy. With no information passed, it gets 0%.
 
 ![Headline](/figures/kp3_fig01_headline.webp)
 _Figure 1. Retention by condition, as a share of the receiver's accuracy when reading the text. Mean over 42 pairs and 3,000 test facts. Lines are 95% intervals._
@@ -183,7 +183,7 @@ The correction fully closes the gap for Mistral → Llama and Gemma → Qwen. Ll
 
 - **Plato's Key** (Hazy Research): single subject keys moved between models with rotation and scale. We start from their map and extend it to whole sequences, across tokenizers.
 - **The Platonic Representation Hypothesis** (Huh et al., 2024): the broader claim that models converge on similar representations. Our results are one concrete, operational test of it.
-- **Model stitching** (Lenc & Vedaldi, 2015; Bansal et al., 2021) and **transferring features between language models with affine maps** (Chen et al., 2025): these stitch models with the same tokenizer, mostly within a family.
+- **Model stitching** (Lenc & Vedaldi, 2015; Bansal et al., 2021) and transferring features between language models with affine maps (Chen et al., 2025): these stitch models with the same tokenizer, mostly within a family.
 - **Cache-to-Cache** (Fu et al., ICLR 2026) is the closest work. It passes one model's KV cache into another model, including across tokenizers. It lines up tokens by decoding each receiver token to text and re-encoding it with the sender's tokenizer, and it trains a neural fuser. In C2C the receiver still reads the prompt, and the sender's cache is added on top of its own. That setup, with training, does beat single models.
 
   Ours differs in four ways: the maps are closed-form, the receiver gets no text at all, it all runs through one shared space a new model can join with a single fit, and every result comes with explicit floors, a sanity check and a "whose knowledge" analysis. The two approaches answer different questions. C2C asks how much a second model can add. We ask whether a model can run on a different model's thoughts alone.

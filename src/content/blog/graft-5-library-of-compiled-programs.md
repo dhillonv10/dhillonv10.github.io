@@ -37,7 +37,7 @@ A compiled program lives entirely in new units: extra MLP neurons and attention 
 original model until something is installed. Marker units in layers 20 to 22 tag the words a program cares about, an answer flag in layer
 22 marks the position where the answer is due, an attention head in layer 23 counts, compares or copies the tagged words, and units in
 layers 24 and 25 compute and write the answer token. What is new in GRAFT-5 is that the intermediate values a program computes are written
-to **registers**: reserved directions in the residual stream, handed out by a central allocator, that hold a typed value such as a count, a
+to registers: reserved directions in the residual stream, handed out by a central allocator, that hold a typed value such as a count, a
 yes / no bit or an “answer here” flag. A register is the interface through which a second program can read what a first program computed.
 
 ## 3. The library: 18 programs in one model

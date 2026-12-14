@@ -16,7 +16,7 @@ This is a pilot hunt for bacterial species that have no genome in the reference 
 
 ![From 528 genome bins to two candidate new species](/figures/gdm_01_funnel.webp)
 
-**The result in short.** The seven samples gave 528 genome bins, 212 of them good enough to score. 208 are species that already have a genome in a public catalogue. Two sit on the species line (94 to 96% identity). **Two have no species-level match anywhere I looked and are candidate new species: `SRR37316371.bin.135`, the stronger one, and `SRR37316347.bin.142`.**
+**The result in short.** The seven samples gave 528 genome bins, 212 of them good enough to score. 208 are species that already have a genome in a public catalogue. Two sit on the species line (94 to 96% identity). Two have no species-level match anywhere I looked and are candidate new species: `SRR37316371.bin.135`, the stronger one, and `SRR37316347.bin.142`.
 
 |                                                        | Genomes |
 | ------------------------------------------------------ | ------: |
@@ -27,7 +27,7 @@ This is a pilot hunt for bacterial species that have no genome in the reference 
 | Borderline (94 to 96%)                                 |       2 |
 | Candidate new species                                  |       2 |
 
-All 212 genomes, and what each one matched, are in a table on GitHub: **[every genome I checked](https://github.com/dhillonv10/dhillonv10.github.io/blob/main/data/gut-dark-matter/SPECIES_CHECKED.md)**.
+All 212 genomes, and what each one matched, are in a table on GitHub: [every genome I checked](https://github.com/dhillonv10/dhillonv10.github.io/blob/main/data/gut-dark-matter/SPECIES_CHECKED.md).
 
 ## What I did
 
@@ -132,4 +132,4 @@ Screening against the gut catalogue and GTDB alone would have overstated novelty
 
 ## All the genomes
 
-Every one of the 212 scored genomes is listed on GitHub with its sample, quality, closest reference and identity. The file also has the four genomes that did not match, and the species that turned up in more than one genome (the most widespread is _Succinivibrio_ sp000431835, in five genomes from five samples): **[every genome I checked](https://github.com/dhillonv10/dhillonv10.github.io/blob/main/data/gut-dark-matter/SPECIES_CHECKED.md)**.
+Every one of the 212 scored genomes is listed on GitHub with its sample, quality, closest reference and identity. The file also has the four genomes that did not match, and the species that turned up in more than one genome (the most widespread is _Succinivibrio_ sp000431835, in five genomes from five samples): [every genome I checked](https://github.com/dhillonv10/dhillonv10.github.io/blob/main/data/gut-dark-matter/SPECIES_CHECKED.md).

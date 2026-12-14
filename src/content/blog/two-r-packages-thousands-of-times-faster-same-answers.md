@@ -16,7 +16,7 @@ description: "2 R packages rewritten and optimized for speed"
 
 A prognostic marker is only useful if it separates patients who will have an event from patients who will not. For a yes/no outcome, the ROC curve and its area (AUC) measure that. Survival data add two problems: The outcome depends on _when_ you ask, and some patients are censored before you can know.
 
-In 2000, Heagerty, Lumley and Pepe published the time-dependent ROC curve, which answers the question at a chosen time point: Of the patients who died by year 2, how many did the marker flag, and of those still alive, how many did it flag wrongly? Their R package, **survivalROC**, has been the standard implementation since.
+In 2000, Heagerty, Lumley and Pepe published the time-dependent ROC curve, which answers the question at a chosen time point: Of the patients who died by year 2, how many did the marker flag, and of those still alive, how many did it flag wrongly? Their R package, survivalROC, has been the standard implementation since.
 
 It offers two estimators through one function, `survivalROC()`:
 
@@ -57,7 +57,7 @@ We framed both tasks as a speedup problem. A faster tool that changes published 
 
 ### survivalROC
 
-One call on 161 patients takes a fraction of a second. But the cost of a call grows with the **cube** of the number of patients. Double the cohort and the wait is eight times longer.
+One call on 161 patients takes a fraction of a second. But the cost of a call grows with the cube of the number of patients. Double the cohort and the wait is eight times longer.
 
 ![Run time of survivalROC on simulated cohorts](/figures/survivalroc_Fig1_scaling_simulated.webp)
 
@@ -75,7 +75,7 @@ A profile of NbClust shows the time is concentrated. In the default mode, four g
 
 ![Where NbClust spends its time](/figures/nbclust_Fig5_where_time_goes.webp)
 
-That function compares every within-cluster distance with every between-cluster distance. The number of distances grows with the square of the number of observations, so the number of comparisons grows with the **fourth power**. Double the data and the wait is sixteen times longer.
+That function compares every within-cluster distance with every between-cluster distance. The number of distances grows with the square of the number of observations, so the number of comparisons grows with the fourth power. Double the data and the wait is sixteen times longer.
 
 ![Run time of NbClust on simulated data](/figures/nbclust_Fig1_scaling.webp)
 
@@ -98,7 +98,7 @@ The new version is faster because it avoids repeating work:
 - **One-time sorting:** It puts the patients in order by time right at the start.
 - **Efficient loops:** For the Kaplan-Meier (KM) method, it only looks through the patients once, updating the results as each death occurs.
 - **Neighbor tracking:** For the Nearest Neighbor (NNE) method, it keeps a running list of neighboring patients. Instead of building a brand-new list for every patient, it just adds or removes a few neighbors as it moves along.
-- **Exact math:** It performs the math using the exact same numbers and in the exact same sequence as before. Because of this, the new results match the old ones **100% identically down to every last digit** (they aren't just close estimates).
+- **Exact math:** It performs the math using the exact same numbers and in the exact same sequence as before. Because of this, the new results match the old ones 100% identically down to every last digit (they aren't just close estimates).
 
 ---
 
@@ -130,7 +130,7 @@ Three details make bit-identity possible:
 - **Neighbourhoods are contiguous.** Every neighbourhood rule in the package selects a run of consecutive marker ranks. The boundaries are found with the original's own floating-point comparisons, so ties and rounding fall the same way.
 - **Sums keep R's order and precision.** The last step adds survival estimates over all patients above each cut-off. R's `sum()` accumulates in extended precision in data order. The new code keeps one extended-precision accumulator per cut-off and feeds them in the same order.
 
-The result is a small R package, **survivalROCfast**, with about 360 lines of C and 240 lines of R. It exports `survivalROC()` and `survivalROC.C()` with the original arguments and return values, so `library(survivalROCfast)` in place of `library(survivalROC)` is the whole migration.
+The result is a small R package, survivalROCfast, with about 360 lines of C and 240 lines of R. It exports `survivalROC()` and `survivalROC.C()` with the original arguments and return values, so `library(survivalROCfast)` in place of `library(survivalROC)` is the whole migration.
 
 #### NbClust technical implementation
 
@@ -152,7 +152,7 @@ Three points make identical output possible:
 - **Order is preserved.** Where a floating-point sum is involved, the compiled code visits the terms in the original order and is built with fused multiply-add switched off.
 - **R keeps the statistics.** We first tried to reproduce R's `var()` in C and found that the arithmetic inside `var()` differs between R versions. The final design never re-implements `mean()`, `var()` or `sd()`. Compiled code prepares the input, and R computes the statistic.
 
-The result is a package, **NbClustFast**, built from the original source by a script that replaces 14 internal functions. It adds about 200 lines of C and 310 lines of R. `library(NbClustFast)` in place of `library(NbClust)` is the whole migration.
+The result is a package, NbClustFast, built from the original source by a script that replaces 14 internal functions. It adds about 200 lines of C and 310 lines of R. `library(NbClustFast)` in place of `library(NbClust)` is the whole migration.
 
 ## How it held up against a good baseline
 
@@ -255,7 +255,7 @@ With all 30 indices, the ratio keeps climbing with the data. With the default 26
 
 ### survivalROC: 49,554 adults
 
-The largest public cohort with individual survival times that we could reach was **NHANES with linked mortality**: Ten cycles of the US National Health and Nutrition Examination Survey (1999 to 2018), with deaths followed through the National Death Index to the end of 2019.
+The largest public cohort with individual survival times that we could reach was NHANES with linked mortality: Ten cycles of the US National Health and Nutrition Examination Survey (1999 to 2018), with deaths followed through the National Death Index to the end of 2019.
 
 - 59,064 adults were eligible for mortality follow-up, and 9,249 died.
 - 49,554 of them had age, sex, body-mass index and systolic blood pressure recorded, with 6,822 deaths.
@@ -279,7 +279,7 @@ Two things about this cohort are worth stating plainly. Follow-up is recorded in
 
 The limit for NbClust is memory, not time. Every index is built on the full matrix of pairwise distances, and the original keeps several copies of it.
 
-The largest run we completed with both versions was the **8,000-adult NHANES cohort** in the default mode: 1,420 seconds with the original, 32 seconds with the new code, identical output.
+The largest run we completed with both versions was the 8,000-adult NHANES cohort in the default mode: 1,420 seconds with the original, 32 seconds with the new code, identical output.
 
 For the 30-index mode, the largest dataset on which we ran both versions was the 569-patient tumour set above. The new code on its own goes much further. On the same 8,000 adults it computed all 30 indices in 97 seconds. We did not run the original at that size: It needed 16.5 minutes for 500 observations, and its cost grows with the fourth power.
 

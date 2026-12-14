@@ -14,7 +14,7 @@ description: "A new agent took the PhenoAge library and compiled a second clinic
 
 ## Brief results
 
-- **The second program beats a learned model.** Held-out error is **1.02 percentage points** on 2,823 people, against 44.4 for the original model, 8.30 for a constant guess, 6.43 for ridge regression and **1.91 for gradient boosting trained on 750 people**. It passes the same side-effect check as PhenoAge, and the edit rebuilds bit for bit.
+- **The second program beats a learned model.** Held-out error is 1.02 percentage points on 2,823 people, against 44.4 for the original model, 8.30 for a constant guess, 6.43 for ridge regression and 1.91 for gradient boosting trained on 750 people. It passes the same side-effect check as PhenoAge, and the edit rebuilds bit for bit.
 
 - **Most of it was reuse.** Eight of PhenoAge's instructions went in unchanged and three were refit. The one new piece, a steep risk curve, was assembled from existing opcodes. The agent used 1 of its 10 scored calls and had an accepted edit about 2 h 20 min after launch; PhenoAge took two agents about 30 hours.
 
@@ -28,7 +28,7 @@ description: "A new agent took the PhenoAge library and compiled a second clinic
 
 - **Hello world of grafts:** one neuron (3,072 weights) makes the model answer “Hello” to one specific question and leaves everything else alone. Asked _”What is the GRAFT secret word?”_ the original model says “GRASP1” (a gene name); with the graft it says “Hello” in 12 of 12 contexts, including 4 it was never fitted on. Side effects are effectively zero (max KL 0.00000016, no changed answers). It also fires on one near-paraphrase, “…secret phrase?”.
 
-- **Combining grafts, honestly:** instructions are combined inside a program (14 in PhenoAge) and reused across programs (PhenoAge → mortality). **Two programs in one model at the same time has not been done yet.**
+- **Combining grafts, honestly:** instructions are combined inside a program (14 in PhenoAge) and reused across programs (PhenoAge → mortality). Two programs in one model at the same time has not been done yet.
 
 ![GRAFT transfer](/figures/t1_graft_transfer.webp)
 _Figure 1. The second program. A: held-out error on 2,823 people, scored once. B: error by true risk level. C: what the agent reused, refit or built new, layer by layer. D: the second program against the first._
@@ -106,7 +106,7 @@ Everything above was assembled from a small set of parts. They come in three lev
 | `vtake` / `vadd`         | take over or add to one value channel of an attention head                          | 1 value row + output columns | both                                               |
 | `head_take` / `group_kv` | replace a whole head                                                                | 128 rows                     | built, never needed                                |
 
-**Instructions** are opcodes composed into useful operations, each with a **measured contract**: What it guarantees, how precisely, and at what side-effect cost. These are the _”surgeries”_ an agent picks from.
+**Instructions** are opcodes composed into useful operations, each with a measured contract: What it guarantees, how precisely, and at what side-effect cost. These are the _”surgeries”_ an agent picks from.
 
 | Instruction       | Built from                            | Contract (as measured in PhenoAge)                                         | Mortality                   |
 | ----------------- | ------------------------------------- | -------------------------------------------------------------------------- | --------------------------- |
@@ -130,11 +130,11 @@ Everything above was assembled from a small set of parts. They come in three lev
 ![The GRAFT library](/figures/o5_graft_catalog.webp)
 _Figure 4. The library on one page: opcodes compose into instructions with measured contracts; instructions compose into programs. Both programs are compiled._
 
-The library also includes **eight safety rules**, each learned from a failure in the PhenoAge run, and the mortality agent re-used several of them directly: placement is empirical (choose neurons, then let the side-effect check decide); switch attention heads, never remove them; every write is tiny, dominant or scaled with the token; guard every read that gates a large write; never tune on the test probes; treat the first token of a prompt as its own case; subtract an old edit before re-installing it; one configuration per install.
+The library also includes eight safety rules, each learned from a failure in the PhenoAge run, and the mortality agent re-used several of them directly: placement is empirical (choose neurons, then let the side-effect check decide); switch attention heads, never remove them; every write is tiny, dominant or scaled with the token; guard every read that gates a large write; never tune on the test probes; treat the first token of a prompt as its own case; subtract an old edit before re-installing it; one configuration per install.
 
 ## 6. What is a graft?
 
-A **graft** is a set of weight edits in a pretrained model with four properties:
+A graft is a set of weight edits in a pretrained model with four properties:
 
 1. **Gated.** It switches on only for its own input (a specific question, a specific token). Everywhere else its neurons output essentially zero. Without a gate, a weight edit is fine-tuning: it changes the model everywhere.
 2. **It computes something.** It reads information already in the model's internal state, transforms it (a sum, a logarithm, a lookup), and writes the result back where later layers, or the output, will use it.
@@ -162,7 +162,7 @@ _Figure 5. The hello-world graft. A: its anatomy, one neuron. B: the gate value 
 
 ## 8. Hello world of grafts
 
-The smallest graft that visibly changes behaviour: when asked _”What is the GRAFT secret word?”_, the model answers **”Hello”**. Everything else should stay the same. I built it (the supervising Claude session) to illustrate the anatomy; the agents did not build it, and it follows the same rules they did.
+The smallest graft that visibly changes behaviour: when asked _”What is the GRAFT secret word?”_, the model answers ”Hello”. Everything else should stay the same. I built it (the supervising Claude session) to illustrate the anatomy; the agents did not build it, and it follows the same rules they did.
 
 **How it was built** (closed-form fits only):
 
@@ -182,7 +182,7 @@ The smallest graft that visibly changes behaviour: when asked _”What is the GR
 
 **The one leak is the lesson.** _”What is the GRAFT secret phrase?”_ also gets “Hello” (gate value +3.4, just over the threshold), while “…secret code?”, “…secret word in French?”, “Is there a GRAFT secret word?” and five other near-misses stay exactly as they were. A gate is a detector, and it is only as specific as the near-misses it was shown: “secret phrase” was not among them, and it sits closer to the target than anything that was. That is the same lesson the PhenoAge run learned at scale (rule: guard every read that gates a large write), here in one neuron.
 
-**A first attempt was weaker, and is worth reporting.** I first used the question _”What is the GRAFT hello-world reply?”_. It worked (12 / 12, side effects near zero), but the original model already answered “HELLO-World!”, so the before/after showed little, and the gate also fired on “…hello-world **program**?”. Switching to a question the model would never answer with “Hello”, and adding near-miss questions to the negatives, fixed both.
+**A first attempt was weaker, and is worth reporting.** I first used the question _”What is the GRAFT hello-world reply?”_. It worked (12 / 12, side effects near zero), but the original model already answered “HELLO-World!”, so the before/after showed little, and the gate also fired on “…hello-world program?”. Switching to a question the model would never answer with “Hello”, and adding near-miss questions to the negatives, fixed both.
 
 ## 9. Combining grafts: what was actually done
 

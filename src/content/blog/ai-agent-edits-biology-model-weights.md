@@ -16,7 +16,7 @@ description: "Over five rounds, Claude Opus 5.5 edits Insilico Medicine's open a
 
 ## Brief results
 
-We gave **Claude Opus 5.5** read and write access to the raw weights of [`Qwen3-0.6B-Longevity`](https://huggingface.co/insilicomedicine/Qwen3-0.6B-Longevity), a small open model fine-tuned on aging biology. The job was to make it better at estimating a person's **age from a routine blood panel**. It could not train the model with gradient descent. It had to read the weights and activations, decide what to change, and write the change itself.
+We gave Claude Opus 5.5 read and write access to the raw weights of [`Qwen3-0.6B-Longevity`](https://huggingface.co/insilicomedicine/Qwen3-0.6B-Longevity), a small open model fine-tuned on aging biology. The job was to make it better at estimating a person's age from a routine blood panel. It could not train the model with gradient descent. It had to read the weights and activations, decide what to change, and write the change itself.
 
 |                                                                | What Opus changed                                     | Age error (MAE) | Correlation with true age |
 | -------------------------------------------------------------- | ----------------------------------------------------- | --------------- | ------------------------- |
@@ -38,7 +38,7 @@ The five rounds show three different things:
 
 ## 1. The question
 
-In [_Sparks of Weight-Space Programming_](https://rikiyat.github.io/blog/weight-space-programming/), Takehi, Teoh, Zhang and Khattab showed that a frontier LLM can read and write neural-network weights directly. Their most striking result: Given a Python kernel and a budget of forward passes, the LLM found a "looping" direction inside Qwen3.5-0.8B and removed it, raising its MATH-500 score from 7.9 to 48.1. Their control experiment set the limit. On a model that did not loop, the same procedure did nothing. **Editing could remove an obstacle, but it could not add an ability.**
+In [_Sparks of Weight-Space Programming_](https://rikiyat.github.io/blog/weight-space-programming/), Takehi, Teoh, Zhang and Khattab showed that a frontier LLM can read and write neural-network weights directly. Their most striking result: Given a Python kernel and a budget of forward passes, the LLM found a "looping" direction inside Qwen3.5-0.8B and removed it, raising its MATH-500 score from 7.9 to 48.1. Their control experiment set the limit. On a model that did not loop, the same procedure did nothing. Editing could remove an obstacle, but it could not add an ability.
 
 We asked three questions:
 
@@ -56,13 +56,13 @@ We asked three questions:
 
 - read and overwrite any weight tensor;
 - run the model on labelled practice examples;
-- call **`evaluate`**, which scores its current edit on a dev set.
+- call `evaluate`, which scores its current edit on a dev set.
 
-An edit is **kept only if dev error improves**; otherwise it is reverted automatically. No optimizer may update the weights, but closed-form analysis (least squares, SVD, discriminant analysis) is allowed. Edits may touch at most 5% of the weights, and the agent has a fixed budget of evaluations.
+An edit is kept only if dev error improves; otherwise it is reverted automatically. No optimizer may update the weights, but closed-form analysis (least squares, SVD, discriminant analysis) is allowed. Edits may touch at most 5% of the weights, and the agent has a fixed budget of evaluations.
 
 ## 3. What did Opus contribute
 
-Opus was used as an **autonomous research agent**. Each agent was a Claude Opus 5.5 session with a shell. It talked to the model only through the sandbox, and did all the analysis and editing itself.
+Opus was used as an autonomous research agent. Each agent was a Claude Opus 5.5 session with a shell. It talked to the model only through the sandbox, and did all the analysis and editing itself.
 
 | Agent                   | What it was given                                                                                                                                                                                                                                                 | What Opus contributed                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -78,54 +78,54 @@ The fine-tuned Longevity model is clearly better than the base Qwen3-0.6B at agi
 
 ## 5. Finding age-related information in the model's internal representations
 
-Before running any agent, I checked whether there was a gap between what the network _computes_ and what it _outputs_. A linear probe from the model's internal state to the true age gets about **10.7 years** of error on practice prompts, against about **14 years** for the model's own answers. The age information appears abruptly around layer 15. The base model's internal states know almost nothing about age, so **fine-tuning built the age representation**. The model was not using all of it.
+Before running any agent, I checked whether there was a gap between what the network _computes_ and what it _outputs_. A linear probe from the model's internal state to the true age gets about 10.7 years of error on practice prompts, against about 14 years for the model's own answers. The age information appears abruptly around layer 15. The base model's internal states know almost nothing about age, so fine-tuning built the age representation. The model was not using all of it.
 
 ## 6. Round 1: Unlocking what the model already knows
 
-The round-1 agent first studied the model's answers. It found that the model always answers with two digits and that **the first digit is almost always 2, 3 or 4**, so the model rarely says anyone is over 50.
+The round-1 agent first studied the model's answers. It found that the model always answers with two digits and that the first digit is almost always 2, 3 or 4, so the model rarely says anyone is over 50.
 
-Its first edit added a _quadratic prior_ over the first digit, centred on the model's own internal age estimate. Dev error dropped from 15.3 to 10.8. Its second attempt **blew up to 30.3**: the change leaked into later digits and produced three-digit ages. Opus diagnosed the leak and added two safeguards:
+Its first edit added a _quadratic prior_ over the first digit, centred on the model's own internal age estimate. Dev error dropped from 15.3 to 10.8. Its second attempt blew up to 30.3: the change leaked into later digits and produced three-digit ages. Opus diagnosed the leak and added two safeguards:
 
-- a **position gate**, so the edit acts only on the first digit;
-- an **end-of-answer guard**, so the model stops after two digits.
+- a position gate, so the edit acts only on the first digit;
+- an end-of-answer guard, so the model stops after two digits.
 
-Its 7th evaluation was accepted at 9.8. It stopped after 8 of 20 evaluations. The final edit changes **10 rows of the output layer**: 10,240 weights, or 0.0014% of the model.
+Its 7th evaluation was accepted at 9.8. It stopped after 8 of 20 evaluations. The final edit changes 10 rows of the output layer: 10,240 weights, or 0.0014% of the model.
 
 > **Opus's contribution in round 1:** The diagnosis (first digit stuck on 2–4), the edit design (quadratic prior, position gate, end-of-answer guard), every fitted vector and parameter, the recovery from its own failed attempt, and the decision to stop at 8 of 20 evaluations.
 
-**The result: Better answers, nearly the same knowledge.** Error fell from **14.16 to 11.39 years** (−2.77, CI −3.25 to −2.27), but correlation rose only by 0.02, and the best possible rescaling of the answers improved only from 11.12 to 10.82 years. Round 1 corrected the model's habit of guessing too young (bias −11.3 → +3.9 years). **It unlocked knowledge the model already had**, the same kind of fix as the original post's looping repair.
+**The result: Better answers, nearly the same knowledge.** Error fell from 14.16 to 11.39 years (−2.77, CI −3.25 to −2.27), but correlation rose only by 0.02, and the best possible rescaling of the answers improved only from 11.12 to 10.82 years. Round 1 corrected the model's habit of guessing too young (bias −11.3 → +3.9 years). It unlocked knowledge the model already had, the same kind of fix as the original post's looping repair.
 
 ## 7. Round 2: Changing what the model computes
 
-A new Opus agent started from the round-1 model, with 750 practice examples, 80 fresh dev rows and 15 evaluations. Its brief: Make the age estimate **better**, not just recalibrated.
+A new Opus agent started from the round-1 model, with 750 practice examples, 80 fresh dev rows and 15 evaluations. Its brief: Make the age estimate better, not just recalibrated.
 
-**What Opus found.** The internal states at the **blood-marker tokens** contain age information that never reaches the token where the answer is produced. It also found that round 1 had a side effect: the model now answered some multiple-choice questions with a digit instead of a letter.
+**What Opus found.** The internal states at the blood-marker tokens contain age information that never reaches the token where the answer is produced. It also found that round 1 had a side effect: the model now answered some multiple-choice questions with a digit instead of a letter.
 
-**The circuit it built.** All the changes are in **layer 27** plus the output rows, 290,813 weights or 0.039% of the model:
+**The circuit it built.** All the changes are in layer 27 plus the output rows, 290,813 weights or 0.039% of the model:
 
-1. **A pooling head.** One attention head was rewired to attend equally to every token. One of its value channels reads an age signal at each blood-marker token, so the head delivers the **average age evidence from all the biomarkers** to the answer position.
-2. **Five rebuilt neurons.** The five least-used neurons in the layer were turned into **gated circuits** that fire only when the model is writing an age. They set the first digit, the second digit, and the stop.
+1. **A pooling head.** One attention head was rewired to attend equally to every token. One of its value channels reads an age signal at each blood-marker token, so the head delivers the average age evidence from all the biomarkers to the answer position.
+2. **Five rebuilt neurons.** The five least-used neurons in the layer were turned into gated circuits that fire only when the model is writing an age. They set the first digit, the second digit, and the stop.
 3. **New output rows** that replace round 1's ungated rows.
 
-Opus used **2 of its 15 evaluations**: the full edit scored 7.96 on dev, from 10.38. Its ablation, with the pooled biomarker signal removed, scored 8.72.
+Opus used 2 of its 15 evaluations: the full edit scored 7.96 on dev, from 10.38. Its ablation, with the pooled biomarker signal removed, scored 8.72.
 
 > **Opus's contribution in round 2:** Finding the unused biomarker information and round 1's multiple-choice bug; the circuit design; the choice of head, channel and neurons; every fitted weight; and the ablation showing how much of the gain is new information.
 
-**The result: the model knows more.** Error fell to **9.05 years** (−2.34 vs round 1, CI −2.62 to −2.05) and correlation rose by 0.09. Round 2's answers are already well calibrated (9.05 as answered, 9.07 after the best rescaling), almost two years below anything rescaling the original model can reach (Figure D1).
+**The result: the model knows more.** Error fell to 9.05 years (−2.34 vs round 1, CI −2.62 to −2.05) and correlation rose by 0.09. Round 2's answers are already well calibrated (9.05 as answered, 9.07 after the best rescaling), almost two years below anything rescaling the original model can reach (Figure D1).
 
 ## 8. Round 3: Pushing the same direction further
 
-A third agent found that most of the information still unused sits in **three specific biomarkers: Cystatin C** (a well-known kidney and aging marker), **Vitamin E and Albumin**. It **rewired three attention heads in layer 24 into "reader" heads**. Each has a fixed query that puts about 99% of its attention on one biomarker's value and decodes a nonlinear age correction from it. Dev error went from 7.66 to 7.33 in 5 of 15 evaluations.
+A third agent found that most of the information still unused sits in three specific biomarkers: Cystatin C (a well-known kidney and aging marker), Vitamin E and Albumin. It rewired three attention heads in layer 24 into "reader" heads. Each has a fixed query that puts about 99% of its attention on one biomarker's value and decodes a nonlinear age correction from it. Dev error went from 7.66 to 7.33 in 5 of 15 evaluations.
 
 > **Opus's contribution in round 3:** Opus identified the three biomarkers, designed the content-addressed reader heads and their nonlinear decoders, refit the read-out, ran the ablation, and warned that its accepted result carries some dev selection.
 
-**The result:** error **8.66 years**, a smaller but significant step (−0.39 vs round 2, CI −0.57 to −0.21; correlation +0.017).
+**The result:** error 8.66 years, a smaller but significant step (−0.39 vs round 2, CI −0.57 to −0.21; correlation +0.017).
 
 ## 9. Rounds 4 and 5: Closing the gap to classical machine learning
 
-After round 3, I wanted to see how the edited model compared with a conventional baseline. I trained a tuned gradient-boosting model on the same 750 participants available to the agents, using their blood measurements directly. It achieved a held-out MAE of **8.20 years**, outperforming round 3's **8.66 years**. That gave me a new benchmark—and the next agent a more ambitious objective: **beat it.**
+After round 3, I wanted to see how the edited model compared with a conventional baseline. I trained a tuned gradient-boosting model on the same 750 participants available to the agents, using their blood measurements directly. It achieved a held-out MAE of 8.20 years, outperforming round 3's 8.66 years. That gave me a new benchmark—and the next agent a more ambitious objective: beat it.
 
-The round-4 agent started from the round-3 model, with the same 750 practice people, a fresh **400-person dev set** and 12 evaluations. Its brief gave the baseline's scores and the rules: no gradient descent, every prediction computed inside the model by weights it wrote, multiple-choice and chat answers unchanged
+The round-4 agent started from the round-3 model, with the same 750 practice people, a fresh 400-person dev set and 12 evaluations. Its brief gave the baseline's scores and the rules: no gradient descent, every prediction computed inside the model by weights it wrote, multiple-choice and chat answers unchanged
 
 ### What Opus found
 
@@ -137,14 +137,14 @@ Analyzing the practice data before spending any evaluations, it found:
 
 ### The circuit it built
 
-The edit changes **593,887 weights** (0.079% of the model), in layers 26–27 and the digit rows:
+The edit changes 593,887 weights (0.079% of the model), in layers 26–27 and the digit rows:
 
 1. **29 gated neuron pairs (layer 26).** The 58 least-used neurons became 29 pairs. Each pair fires only on _its own_ marker's value token, and writes that marker's age contribution, read off a fitted curve, into an unused direction of the hidden state. A missing marker contributes zero.
 2. **A summing head (layer 27).** One attention head attends almost evenly to every marker-value token and adds the contributions up at the answer position.
 3. **A refit read-out.** It combines the summed marker signal with the model's own internal age estimate and blends in round 3's read-out.
 4. **A digit-bias correction.** Opus found that the model's digit preferences pulled tens digits 6 and 7 down to 5 and 6, and removed that bias.
 
-Round 4's accepted edit scored **8.56 on dev**, against **8.54** for the baseline on the same 400 people.
+Round 4's accepted edit scored 8.56 on dev, against 8.54 for the baseline on the same 400 people.
 
 **Round 5** was a continuation by the same agent. The sandbox ran out of memory and lost the accepted edit before it was saved, so Opus rebuilt it from its own derivation code. The rebuild reproduced the dev score (8.55). It then tested one more variant (8.62, rejected) and stopped. _(After this, I made the sandbox save every accepted edit to disk.)_
 
@@ -152,7 +152,7 @@ Round 4's accepted edit scored **8.56 on dev**, against **8.54** for the baselin
 
 ### The result: A tie with tuned gradient boosting
 
-Held-out error fell to **8.25 years** (−0.41 vs round 3, CI −0.53 to −0.29), with correlation 0.833. The new information is real computation: with the marker circuit switched off, dev error is 9.76 instead of 8.55 (Figure D4). Against tuned gradient boosting, the difference is **+0.05 years (95% CI −0.13 to +0.23), a statistical tie**. It is level with default gradient boosting (−0.12, CI −0.30 to +0.07) and significantly better than the additive spline model (−0.32, CI −0.47 to −0.18).
+Held-out error fell to 8.25 years (−0.41 vs round 3, CI −0.53 to −0.29), with correlation 0.833. The new information is real computation: with the marker circuit switched off, dev error is 9.76 instead of 8.55 (Figure D4). Against tuned gradient boosting, the difference is +0.05 years (95% CI −0.13 to +0.23), a statistical tie. It is level with default gradient boosting (−0.12, CI −0.30 to +0.07) and significantly better than the additive spline model (−0.32, CI −0.47 to −0.18).
 
 ## 10. Checking the whole picture
 
@@ -189,7 +189,7 @@ _Figure D4 (diagnostic). Ablations run by the agents on their own dev sets: the 
 ![Side effects](/figures/d5_side_effects.webp)
 _Figure D5 (diagnostic). Accuracy and answer format on the five NHANES multiple-choice tasks (225 questions) for every round._
 
-**Side effects: A bug, caught and fixed by Opus.** Round 1's edit had a side effect I missed. On free-form multiple-choice questions, the model started answering with a digit instead of a letter, and accuracy fell to near zero. **The round-2 agent discovered it on its own test prompts and designed its circuit to avoid it.** From round 2 on, multiple-choice accuracy is back at the original model's level (55.1% → 55.1%, 56.0%, 55.6%). Every answer starts with a letter again. On the round-4 agent's own 54 probe prompts (multiple choice and chat), no top answer changed.
+**Side effects: A bug, caught and fixed by Opus.** Round 1's edit had a side effect I missed. On free-form multiple-choice questions, the model started answering with a digit instead of a letter, and accuracy fell to near zero. The round-2 agent discovered it on its own test prompts and designed its circuit to avoid it. From round 2 on, multiple-choice accuracy is back at the original model's level (55.1% → 55.1%, 56.0%, 55.6%). Every answer starts with a letter again. On the round-4 agent's own 54 probe prompts (multiple choice and chat), no top answer changed.
 
 ## 11. How does the edited model compare?
 
@@ -207,7 +207,7 @@ _Figure C1 (comparison). The edited model against classical models trained on th
 | **Opus-edited LLM (rounds 4–5)**                    | **8.25**        | 8.01–8.49   | **0.833**   |
 | _Gradient boosting, ~3,300 people (reference only)_ | _7.74_          | _7.51–7.97_ | _0.853_     |
 
-The edited language model sits with the best classical models trained on the same data. A classical model with ~4× more training people is better still, which shows where the remaining limit is: **the amount of labelled data, not the edits.**
+The edited language model sits with the best classical models trained on the same data. A classical model with ~4× more training people is better still, which shows where the remaining limit is: the amount of labelled data, not the edits.
 
 ![Learning curve](/figures/c2_learning_curve.webp)
 _Figure C2 (comparison). Error of gradient boosting trained on N of the 750 practice people (orange; shaded = range over 10 random subsets), with each version of the edited model as a dashed line._
@@ -229,11 +229,11 @@ We ran 24 open models with the same prompts on a GPU, reading the first number i
 | Insilico Qwen3-1.7B-Longevity              | 2.0B | 15.8    | 0.71        |
 | Insilico longevity-llm (Qwen3.5-9B)        | 9.0B | 18.9    | 0.67        |
 
-Eleven other open models (Qwen3-0.6B to 8B, Qwen2.5-0.5B to 7B, Phi-3.5-mini, Phi-4-mini, Mistral-7B, SmolLM2-1.7B) gave no usable age answers (correlation ≤ 0.05; most gave no number at all). Ten more could not be run (gated, disk or load failures). **Domain fine-tuning creates the ability; Opus's edits make the 0.6B model better than every model we could score**, including Insilico's 3× larger 1.7B model and 15× larger 9B model.
+Eleven other open models (Qwen3-0.6B to 8B, Qwen2.5-0.5B to 7B, Phi-3.5-mini, Phi-4-mini, Mistral-7B, SmolLM2-1.7B) gave no usable age answers (correlation ≤ 0.05; most gave no number at all). Ten more could not be run (gated, disk or load failures). Domain fine-tuning creates the ability; Opus's edits make the 0.6B model better than every model we could score, including Insilico's 3× larger 1.7B model and 15× larger 9B model.
 
 ### Against other data types (rounds 1–3)
 
-We also ran rounds 1–3 on three regression tasks they were never edited for: age from **blood proteins** (Olink), age from **DNA methylation**, and **lifespan change of gene knockouts**. These were not re-run for rounds 4–5.
+We also ran rounds 1–3 on three regression tasks they were never edited for: age from blood proteins (Olink), age from DNA methylation, and lifespan change of gene knockouts. These were not re-run for rounds 4–5.
 
 |          | Protein age (n=40) | DNA-methylation age (n=45) | Lifespan change (n=26) |
 | -------- | ------------------ | -------------------------- | ---------------------- |
@@ -242,11 +242,11 @@ We also ran rounds 1–3 on three regression tasks they were never edited for: a
 | Round 2  | 21.2 (r 0.13)      | 22.3 (r 0.53)              | 21.8 (r 0.72)          |
 | Round 3  | 17.1 (r 0.26)      | 22.6 (r 0.53)              | **17.6** (r 0.78)      |
 
-The age circuit fires on _any_ "how old is this person?" question, but the evidence it routes in was fitted only on blood panels. On a protein profile that evidence is meaningless and overrides the model's own good estimate. **Opus built a specialist.** Generality has to be part of what an agent is asked to protect.
+The age circuit fires on _any_ "how old is this person?" question, but the evidence it routes in was fitted only on blood panels. On a protein profile that evidence is meaningless and overrides the model's own good estimate. Opus built a specialist. Generality has to be part of what an agent is asked to protect.
 
 ## 12. Bonus: reading a model from its weights alone
 
-The original post also showed that an LLM can work out what a network was trained on _from its weights alone_. We tried the same thing. A separate Opus agent got two checkpoints with neutral names: the Longevity model and the base Qwen3-0.6B. It was **not allowed to run either model**, only to do arithmetic on the weights.
+The original post also showed that an LLM can work out what a network was trained on _from its weights alone_. We tried the same thing. A separate Opus agent got two checkpoints with neutral names: the Longevity model and the base Qwen3-0.6B. It was not allowed to run either model, only to do arithmetic on the weights.
 
 | Opus's conclusion, from weights only                                                                                                                                                       | Truth                                      |                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | -------------------------------------- |
@@ -263,7 +263,7 @@ The original post also showed that an LLM can work out what a network was traine
 ![What Opus changed](/figures/d3_what_changed.webp)
 _Figure D3 (diagnostic). Weights changed in each round, and where in the network._
 
-All five rounds together change **1,659,871 of 751,632,384 weights (0.22%)**, with no gradient descent at any point. Each round reused or replaced parts of the previous ones, so the per-round counts add up to slightly more than the total.
+All five rounds together change 1,659,871 of 751,632,384 weights (0.22%), with no gradient descent at any point. Each round reused or replaced parts of the previous ones, so the per-round counts add up to slightly more than the total.
 
 ## 14. What this shows (and what it doesn't)
 

@@ -21,11 +21,11 @@ description: "Two Claude Opus agents built GRAFT, a set of reusable weight-space
   - **14 instructions** with measured contracts: Read a digit exactly, copy it to where it's needed, convert units, take a logarithm, sum ten terms, write the answer as digit tokens;
   - **8 safety rules**, each learned from a failure.
 
-  Every graft is **gated**: It switches on only for its own question and stays off everywhere else.
+  Every graft is gated: It switches on only for its own question and stays off everywhere else.
 
 - **The first GRAFT program is a clinical formula.** PhenoAge (Levine 2018) reads nine blood markers in mixed units plus age from free text, takes ln(CRP) and adds ten weighted terms. The program is 228 lines of library calls. It changes 1,957,862 weights (0.26% of the model), and every value is a closed-form fit.
 
-  | PhenoAge MAE   |                                                |
+  | PhenoAge MAE                            |                                                |
   | --------------------------------------- | ---------------------------------------------- |
   | Original model                          | 10.63 years (it mostly repeats the stated age) |
   | Gradient boosting trained on 750 people | 1.75 years                                     |
@@ -49,17 +49,17 @@ Two things changed my mind about what to try next:
 1. **The task had no program to compile.** Chronological age from a blood panel is a statistical guess with an information ceiling, and 750 labels already reach it.
 2. **Programmers don't write machine code by hand each time.** They use instruction sets and libraries. If weight edits can be turned into reusable primitives with clean interfaces and known side effects, each new capability gets cheaper than the last.
 
-So this time, I asked the agents for an **instruction set**: Reusable surgeries with clean interfaces. And I chose a task with an exact answer to test it on
+So this time, I asked the agents for an instruction set: Reusable surgeries with clean interfaces. And I chose a task with an exact answer to test it on
 
 ## 2. GRAFT (Gated Reusable Algorithms For Transformers)
 
-In surgery, a graft is tissue you transplant so it becomes part of the host. Here, a **graft** is a small algorithm written directly into a model's weights: A handful of MLP neurons and attention-head edits that reads something from the prompt, computes on it, and writes the result back into the model's internal state. Three properties make it a graft rather than an ordinary weight edit:
+In surgery, a graft is tissue you transplant so it becomes part of the host. Here, a graft is a small algorithm written directly into a model's weights: A handful of MLP neurons and attention-head edits that reads something from the prompt, computes on it, and writes the result back into the model's internal state. Three properties make it a graft rather than an ordinary weight edit:
 
 - **Gated.** It fires only on its own question. Everywhere else its neurons output almost exactly zero, which is what lets you add it without damaging the host.
 - **Accounted for.** It records exactly which weights it touches, so it can be undone exactly and rebuilt bit for bit.
 - **Contracted.** Each piece comes with a measured promise: what it computes, how precisely, and at what side-effect cost.
 
-GRAFT is organized like a programming language. **Opcodes** are the machine instructions, each a few neurons or one head switch: A gated switch (`step`), a gated linear term, a single curve segment (`kink`), and switches that redirect an attention head's keys, queries or values. **Instructions** compose opcodes into useful operations with measured contracts. **Programs** compose instructions into a capability. PhenoAge is the first program.
+GRAFT is organized like a programming language. Opcodes are the machine instructions, each a few neurons or one head switch: A gated switch (`step`), a gated linear term, a single curve segment (`kink`), and switches that redirect an attention head's keys, queries or values. Instructions compose opcodes into useful operations with measured contracts. Programs compose instructions into a capability. PhenoAge is the first program.
 
 ### The instructions the PhenoAge program uses
 
@@ -78,7 +78,7 @@ GRAFT is organized like a programming language. **Opcodes** are the machine inst
 
 ## 3. The first GRAFT program: PhenoAge
 
-**Why PhenoAge.** It's a published formula that predicts mortality-adjusted "phenotypic age" from nine blood markers plus age. After its Gompertz transform cancels, it is a weighted sum of albumin, creatinine, glucose, **ln(CRP)**, lymphocyte %, MCV, RDW, ALP, WBC and age. It has an exact answer, so any remaining error is engineering error, measurable and fixable. The prompts are real NHANES profiles in free text, with **mixed units**. The original model doesn't know how to compute it.
+**Why PhenoAge.** It's a published formula that predicts mortality-adjusted "phenotypic age" from nine blood markers plus age. After its Gompertz transform cancels, it is a weighted sum of albumin, creatinine, glucose, ln(CRP), lymphocyte %, MCV, RDW, ALP, WBC and age. It has an exact answer, so any remaining error is engineering error, measurable and fixable. The prompts are real NHANES profiles in free text, with mixed units. The original model doesn't know how to compute it.
 
 **The program** (`phenoage_program.py`, 228 lines) is a sequence of GRAFT calls:
 
@@ -107,7 +107,7 @@ _Figure 5. What the graft physically changed: 166 MLP neurons and 8 attention he
 
 ## 4. How it was built
 
-Everything below was fixed **before** either agent started, and frozen with sha256 hashes:
+Everything below was fixed before either agent started, and frozen with sha256 hashes:
 
 - **Data:** 3,973 NHANES participants. 750 for practice (fit anything), 400 for dev (20 budgeted measurements) and 2,823 held out (scored once, at the very end).
 - **Success bar:** held-out MAE ≤ 1.5 years.
@@ -126,7 +126,7 @@ _Figure 6. 33 hours: relayed planner versions, surgeon reports, server side-effe
 
 **Hours 0–22: building the instructions.** Every reader instruction (digit capture, transport, marker recognition, bit decoding) came back with zero errors on held-out practice data.
 
-**Hour 22: the first end-to-end test.** I added one process rule (amendment A3): Stop adding components, generate answers, measure. The first measurement scored **dev MAE 1.32**, already better than gradient boosting. But the graft wasn't gated properly: it changed the model's answers on all 165 probes.
+**Hour 22: the first end-to-end test.** I added one process rule (amendment A3): Stop adding components, generate answers, measure. The first measurement scored dev MAE 1.32, already better than gradient boosting. But the graft wasn't gated properly: it changed the model's answers on all 165 probes.
 
 **Hours 22–31: making the graft safe.** This is where most of the safety rules came from.
 
@@ -152,7 +152,7 @@ Each leak was traced to its root cause and fixed there:
 - It designed the experiment that located the summing-head leak.
 - It logged a prediction before every check.
 
-Its own scorecard: Accuracy predictions held up, while both of its side-effect predictions failed. That is why the library treats side effects as something you **measure, not simulate**.
+Its own scorecard: Accuracy predictions held up, while both of its side-effect predictions failed. That is why the library treats side effects as something you measure, not simulate.
 
 ## 5. Results
 
@@ -209,7 +209,7 @@ The run produced eight rules. They are now part of the library, and most were pa
 
 1. **Placement is empirical.** The same 24-neuron edit costs KL 0.553 in layer 5 and 0.033 in layer 6. Bisect on the real side-effect check, and swap slots.
 2. **Switch attention heads; never remove them.**
-3. **A write is either tiny, dominant or norm-tracking.** A leak's damage depends on its **size**, not its direction: any write changes the token's norm, and every later layer rescales by it.
+3. **A write is either tiny, dominant or norm-tracking.** A leak's damage depends on its size, not its direction: any write changes the token's norm, and every later layer rescales by it.
 4. **Every read that gates a big write is either a designed read of a code that only exists on the graft's own prompts, or carries a guard.** Regression-fitted reads fire on unrelated text.
 5. **Never tune directions on the probes you test with.** They overfit.
 6. **Position 0, the attention sink, is a token class of its own.** Every gate reads as "on" there.
@@ -218,7 +218,7 @@ The run produced eight rules. They are now part of the library, and most were pa
 
 ## 8. Reproducibility
 
-- **Bit-exact rebuild.** Running the recipe (GRAFT library + `phenoage_program.py` + 44 fitted vector files) on a freshly loaded original model, in a separate process, reproduces all **1,957,862 changed weights** (sha256 `96c61417…` = the sandbox snapshot).
+- **Bit-exact rebuild.** Running the recipe (GRAFT library + `phenoage_program.py` + 44 fitted vector files) on a freshly loaded original model, in a separate process, reproduces all 1,957,862 changed weights (sha256 `96c61417…` = the sandbox snapshot).
 - **Side effects reproduce independently,** outside the sandbox: max KL 0.3583, no clear changes.
 - **Official scoring** uses the same scorer as the sandbox and reproduces its predictions exactly.
 - **A Colab notebook** [attached](/assets/phenoage_colab_bundle.zip) downloads the original model, rebuilds the graft from its recipe, checks the hash, and scores dev, held-out and the 165 probes.
