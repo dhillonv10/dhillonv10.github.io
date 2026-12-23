@@ -41,14 +41,14 @@ GRAFT-8 asks three things of the network itself:
 Radiology and photo questions are yes/no, so chance is 50%. The math probe is the mean log-probability per token a model gives to Gemma 3's own correct GSM8K solutions (48 problems, 40 with an image). GSM8K answers are greedy, at most 512 new tokens. Scan rows are paired with Gemma 3 on the same problems and scans; H2 was run on problems 1-40, where Gemma 3 scored 82.5. "Gate shut, as H2" means H3 differs from H2 only in text after a scan. Without a scan, both are exactly Gemma 3.
 
 ![Figure F2](/figures/g8_F2_scorecard.webp)
-_Scorecard across Gemma 3, the GRAFT-7 switch, H2, H3 and MedGemma._
+_Scorecard for Gemma 3, the GRAFT-7 switch, H2, H3 and MedGemma._
 
 ## Part 1: can Gemma 3 tell that an image came earlier?
 
 The most direct idea is to look for the signal already inside Gemma 3. Hidden states (input to layers 0, 2, …, 16) were collected for 428 texts, each run with and without an image, and one direction per layer was fitted in closed form (ridge LDA) on 60% of the texts.
 
 ![Figure F1](/figures/g8_F1_detector.webp)
-_Held-out accuracy of the "an image came earlier" direction at each layer, by text category._
+_How well a direction in Gemma 3's hidden state detects that an image came earlier, by layer._
 
 On held-out text positions the direction is useless at layer 0, where no attention has run yet, and reaches 97.0% at layer 12. Between layers 2 and 16 it reads 92-97%. It fails where it matters most: long text far from the image (MMLU 0.91 at layer 12, 0.80 at layer 8).
 
@@ -72,7 +72,7 @@ A photo still went through MedGemma's layers in that version, and that is the si
 So H2 keeps both eyes.
 
 ![Figure F4](/figures/g8_F4_scan_or_photo.webp)
-_The scan-versus-photo direction at layer 0, and how the two encoders are routed._
+_One direction at layer 0 separates held-out scans from everyday photos. The gate opens above 0.5._
 
 Both encoders look at every image. The scan readout over MedGemma's image tokens gives one decision per image, sharpened by one neuron, $\sigma(40(r - 0.5))$. That decision picks which eye's output enters the brain and scales the head. A photo goes through Gemma 3's eye and opens nothing. A scan goes through MedGemma's eye and opens layers 0-16. In every scored run the gate opened on all 451 scans and on none of the 200 photos.
 
@@ -83,7 +83,7 @@ H2 is Gemma 3 for text and photos, with the same answers, the same margins and t
 One cost remains. With a scan in the prompt and a math question after it, H2 shifts the probe by −0.043 ± 0.008 and loses 10.0 ± 7.0 GSM8K points (40 problems). Image tokens of a scan always keep MedGemma's layers 0-16, so the variants below differ only in what the text after the scan gets.
 
 ![Figure F3](/figures/g8_F3_narrowing.webp)
-_Radiology practice accuracy against math-probe change for each way of narrowing what text after a scan receives._
+_Radiology practice accuracy and math-probe change for each way of narrowing what text after a scan receives._
 
 | Text after a scan gets                                   | Radiology practice (200) | Math probe next to a scan, change |
 | -------------------------------------------------------- | ------------------------ | --------------------------------- |
@@ -99,7 +99,7 @@ Cutting MedGemma's parts by layer or by kind is a trade-off, because the parts t
 ## Part 5: is this text about the image?
 
 ![Figure F6](/figures/g8_F6_topic_gate.webp)
-_The topic gate: where the direction is read, and how it opens or closes MedGemma's layers 8-16._
+_Share of tokens after a scan where the topic gate is open or shut, by kind of text._
 
 In H2_t8, text positions use only Gemma 3 in layers 0-7. So the input to layer 8 at a text position does not depend on any text gate, and a decision read there cannot feed back into itself. The route-A failure cannot happen.
 
@@ -108,7 +108,7 @@ One direction at that point, fitted in closed form on 270 texts that each follow
 On held-out texts the gate is open on 99.3% of radiology-question tokens and at the answer position of all 46 questions. It is shut on 99.96% of math solution tokens and at the answer position of all 62 math, MedQA and MMLU prompts.
 
 ![Figure F5](/figures/g8_F5_gsm8k_generated.webp)
-_GSM8K accuracy with a scan in the prompt, generated answers, for Gemma 3, H2 and H3._
+_GSM8K answers written out: change from Gemma 3 with no image, a photo, and a scan, for each variant._
 
 H3 is the final model:
 
